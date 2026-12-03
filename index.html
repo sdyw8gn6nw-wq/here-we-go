@@ -91,6 +91,8 @@
       padding: 0.55rem 0.2rem 0.45rem;
     }
     .range-toggle {
+      position: relative;
+      z-index: 2;
       display: flex;
       justify-content: center;
       gap: 0.4rem;
@@ -124,11 +126,32 @@
       outline-offset: 2px;
     }
     .chart-message {
-      padding: 2.4rem 0.75rem;
+      padding: 0.85rem 0.75rem 0.35rem;
       font-size: 0.9rem;
+      pointer-events: none;
     }
     .chart-message.is-error {
+      padding: 2.4rem 0.75rem;
       color: #ffe8a3;
+    }
+    .chart-placeholder {
+      height: 220px;
+      margin: 0.15rem 0.45rem 0.35rem;
+      border-radius: 0.55rem;
+      pointer-events: none;
+      background: linear-gradient(90deg,
+        rgba(214, 235, 255, 0.06) 0%,
+        rgba(214, 235, 255, 0.18) 50%,
+        rgba(214, 235, 255, 0.06) 100%);
+      background-size: 200% 100%;
+      animation: chart-shimmer 1.3s ease-in-out infinite;
+    }
+    .chart-placeholder[hidden] {
+      display: none;
+    }
+    @keyframes chart-shimmer {
+      0% { background-position: 100% 0; }
+      100% { background-position: -100% 0; }
     }
     .price-chart {
       width: 100%;
@@ -156,6 +179,7 @@
       line-height: 1.35;
       text-align: center;
       user-select: none;
+      pointer-events: none;
     }
     .price-readout.is-live {
       background: rgba(214, 235, 255, 0.22);
@@ -165,6 +189,7 @@
       font-size: 0.78rem;
       line-height: 1.4;
       color: #ffe8a3;
+      pointer-events: none;
     }
     .price-note {
       margin-top: 0.65rem;
@@ -187,26 +212,20 @@
       white-space: nowrap;
       border: 0;
     }
-    .buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      margin: 0 0 1.5rem;
+    .site-links {
+      list-style: disc;
+      text-align: left;
+      margin: 0.2rem 0 1.5rem;
+      padding: 0 0 0 1.2rem;
     }
-    a.button {
-      display: block;
-      text-decoration: none;
-      color: var(--bg);
-      background: var(--pale);
-      border-radius: 0.6rem;
-      padding: 0.85rem 1rem;
+    .site-links a {
+      color: var(--pale);
       font-weight: 600;
-      border: 1px solid rgba(214, 235, 255, 0.5);
-      transition: background 0.15s ease, transform 0.15s ease;
+      text-underline-offset: 0.18em;
     }
-    a.button:hover {
-      background: #ffffff;
-      transform: translateY(-1px);
+    .site-links a:hover,
+    .site-links a:focus-visible {
+      color: #ffffff;
     }
     .playlist {
       margin: 0 0 1.5rem;
@@ -269,17 +288,18 @@
 <body>
   <main>
     <h1>Here we go</h1>
-    <div class="buttons">
-      <a class="button" href="https://dhc-2.com/current_cover_page.htm" target="_blank" rel="noopener noreferrer">DHC-2.com — cover page</a>
-    </div>
+    <ul class="site-links">
+      <li><a href="https://dhc-2.com/current_cover_page.htm" target="_blank" rel="noopener noreferrer">DHC-2.com — cover page</a></li>
+    </ul>
     <section class="price-block" aria-labelledby="silver-heading">
       <h2 id="silver-heading">Silver — weekly</h2>
       <p class="price-spot" id="silver-spot">Loading spot price…</p>
       <p class="price-meta" id="silver-meta"></p>
       <div class="chart-card" id="silver-chart-wrap">
-        <p class="price-readout" id="silver-readout" hidden></p>
         <p class="chart-message" id="silver-chart-message">Loading the last 7 days…</p>
+        <div class="chart-placeholder" id="silver-placeholder" aria-hidden="true"></div>
         <svg id="silver-chart" class="price-chart is-hidden" role="img" aria-labelledby="silver-heading"></svg>
+        <p class="price-readout" id="silver-readout" hidden></p>
         <p class="chart-status" id="silver-status" role="status" hidden></p>
       </div>
       <p class="price-note" id="silver-note">
@@ -312,9 +332,10 @@
           <button type="button" class="range-btn is-active" data-range="7" aria-pressed="true">7 days</button>
           <button type="button" class="range-btn" data-range="30" aria-pressed="false">1 month</button>
         </div>
-        <p class="price-readout" id="tfuel-readout" hidden></p>
         <p class="chart-message" id="tfuel-chart-message">Loading the last 7 days…</p>
+        <div class="chart-placeholder" id="tfuel-placeholder" aria-hidden="true"></div>
         <svg id="tfuel-chart" class="price-chart is-hidden" role="img" aria-labelledby="tfuel-heading"></svg>
+        <p class="price-readout" id="tfuel-readout" hidden></p>
         <p class="chart-status" id="tfuel-status" role="status" hidden></p>
       </div>
       <p class="price-note" id="tfuel-note">
@@ -343,9 +364,10 @@
           <button type="button" class="range-btn is-active" data-range="7" aria-pressed="true">7 days</button>
           <button type="button" class="range-btn" data-range="30" aria-pressed="false">1 month</button>
         </div>
-        <p class="price-readout" id="theta-readout" hidden></p>
         <p class="chart-message" id="theta-chart-message">Loading the last 7 days…</p>
+        <div class="chart-placeholder" id="theta-placeholder" aria-hidden="true"></div>
         <svg id="theta-chart" class="price-chart is-hidden" role="img" aria-labelledby="theta-heading"></svg>
+        <p class="price-readout" id="theta-readout" hidden></p>
         <p class="chart-status" id="theta-status" role="status" hidden></p>
       </div>
       <p class="price-note" id="theta-note">
@@ -375,9 +397,10 @@
           <button type="button" class="range-btn is-active" data-range="7" aria-pressed="true">7 days</button>
           <button type="button" class="range-btn" data-range="30" aria-pressed="false">1 month</button>
         </div>
-        <p class="price-readout" id="btc-readout" hidden></p>
         <p class="chart-message" id="btc-chart-message">Loading the last 7 days…</p>
+        <div class="chart-placeholder" id="btc-placeholder" aria-hidden="true"></div>
         <svg id="btc-chart" class="price-chart is-hidden" role="img" aria-labelledby="btc-heading"></svg>
+        <p class="price-readout" id="btc-readout" hidden></p>
         <p class="chart-status" id="btc-status" role="status" hidden></p>
       </div>
       <p class="price-note" id="btc-note">
@@ -456,7 +479,10 @@
     (function () {
       var SVG_NS = "http://www.w3.org/2000/svg";
       var HISTORY_MS = 15 * 60 * 1000;
-      var GECKO_GAP_MS = 6500;
+      var INITIAL_STAGGER_MS = 300;
+      var FOLLOWUP_GAP_MS = 1200;
+      var STORE_KEY = "here-we-go-prices-v1";
+      window.__chartVisible = {};
 
       function isoDaysAgo(days) {
         var d = new Date();
@@ -550,6 +576,93 @@
         return true;
       }
 
+      function ageText(savedAt) {
+        var ms = Date.now() - Number(savedAt);
+        if (!Number.isFinite(ms) || ms < 0) ms = 0;
+        var sec = Math.round(ms / 1000);
+        if (sec < 45) return "just now";
+        var min = Math.round(sec / 60);
+        if (min <= 1) return "1 min ago";
+        if (min < 60) return min + " min ago";
+        var hr = Math.round(min / 60);
+        if (hr <= 1) return "1 hour ago";
+        if (hr < 36) return hr + " hours ago";
+        var day = Math.round(hr / 24);
+        return day + " day" + (day === 1 ? "" : "s") + " ago";
+      }
+
+      function readStore() {
+        try {
+          var raw = localStorage.getItem(STORE_KEY);
+          if (!raw) return { spots: {}, series: {} };
+          var data = JSON.parse(raw);
+          if (!data || typeof data !== "object") return { spots: {}, series: {} };
+          if (!data.spots || typeof data.spots !== "object") data.spots = {};
+          if (!data.series || typeof data.series !== "object") data.series = {};
+          return data;
+        } catch (err) {
+          return { spots: {}, series: {} };
+        }
+      }
+
+      function writeStore(mutate) {
+        var data = readStore();
+        mutate(data);
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(data)); } catch (err) {}
+      }
+
+      function saveSpot(key, spot) {
+        if (!key || !spot || !Number.isFinite(spot.price)) return;
+        writeStore(function (data) {
+          data.spots[key] = {
+            price: spot.price,
+            updatedAt: spot.updatedAt || "",
+            savedAt: Date.now()
+          };
+        });
+      }
+
+      function loadSpotStored(key) {
+        var row = readStore().spots[key];
+        var price = Number(row && row.price);
+        if (!row || !Number.isFinite(price) || price <= 0 || !row.savedAt) return null;
+        return { price: price, updatedAt: row.updatedAt || "", savedAt: row.savedAt };
+      }
+
+      function saveSeries(key, points) {
+        if (!key || !points || points.length < 2) return;
+        var slim = points.map(function (point) {
+          return { t: point.t, date: point.date, rate: point.rate };
+        });
+        writeStore(function (data) {
+          data.series[key] = { points: slim, savedAt: Date.now() };
+        });
+      }
+
+      function loadSeries(key) {
+        var row = readStore().series[key];
+        if (!row || !Array.isArray(row.points) || row.points.length < 2 || !row.savedAt) return null;
+        var points = [];
+        for (var i = 0; i < row.points.length; i++) {
+          var point = row.points[i];
+          var rate = Number(point && point.rate);
+          if (!point || !Number.isFinite(rate) || rate <= 0 || typeof point.date !== "string") return null;
+          points.push({ t: point.t, date: point.date, rate: rate });
+        }
+        return { points: points, savedAt: row.savedAt };
+      }
+
+      function noteChartVisible(id) {
+        if (!id || window.__chartVisible[id]) return;
+        window.__chartVisible[id] = performance.now();
+        var need = ["silver", "tfuel", "theta", "btc"];
+        var ready = true;
+        for (var i = 0; i < need.length; i++) {
+          if (!window.__chartVisible[need[i]]) ready = false;
+        }
+        if (ready && !window.__chartsReadyAt) window.__chartsReadyAt = performance.now();
+      }
+
       function svgEl(name, attrs, text) {
         var node = document.createElementNS(SVG_NS, name);
         if (attrs) {
@@ -564,25 +677,47 @@
       var gecko = (function () {
         var chain = Promise.resolve();
         var nextAt = 0;
-        function get(url, timeoutMs) {
+        var initialSlots = 4;
+        var initialUsed = 0;
+
+        function noteLimit(err) {
+          var msg = err && err.message ? String(err.message) : "";
+          var limited = msg === "HTTP 429" || /Failed to fetch|NetworkError|Load failed/i.test(msg) || (err && err.name === "TypeError");
+          nextAt = Math.max(nextAt, Date.now() + (limited ? 20000 : FOLLOWUP_GAP_MS));
+        }
+
+        function fetchNow(url, timeoutMs) {
+          return fetchJson(url, timeoutMs || 15000).then(function (data) {
+            return data;
+          }, function (err) {
+            noteLimit(err);
+            throw err;
+          });
+        }
+
+        function get(url, timeoutMs, initial) {
+          if (initial && initialSlots > 0) {
+            initialSlots -= 1;
+            var delay = initialUsed * INITIAL_STAGGER_MS;
+            initialUsed += 1;
+            return new Promise(function (resolve) { setTimeout(resolve, delay); }).then(function () {
+              return fetchNow(url, timeoutMs);
+            });
+          }
           var task = chain.then(function () {
             var wait = Math.max(0, nextAt - Date.now());
             if (wait) return new Promise(function (resolve) { setTimeout(resolve, wait); });
             return null;
           }).then(function () {
-            return fetchJson(url, timeoutMs || 15000);
+            return fetchNow(url, timeoutMs);
           }).then(function (data) {
-            nextAt = Date.now() + GECKO_GAP_MS;
+            nextAt = Date.now() + FOLLOWUP_GAP_MS;
             return data;
-          }, function (err) {
-            var msg = err && err.message ? String(err.message) : "";
-            var limited = msg === "HTTP 429" || /Failed to fetch|NetworkError|Load failed/i.test(msg) || (err && err.name === "TypeError");
-            nextAt = Date.now() + (limited ? 20000 : GECKO_GAP_MS);
-            throw err;
           });
           chain = task.then(function () { return null; }, function () { return null; });
           return task;
         }
+
         return { get: get };
       })();
 
@@ -593,6 +728,7 @@
         var pulling = false;
         var lastPull = 0;
         var timer = null;
+        var firstPull = true;
 
         function watch(id, maxPrice, onOk, onErr) {
           if (ids.indexOf(id) === -1) ids.push(id);
@@ -610,7 +746,9 @@
           clearTimeout(timer);
           var url = "https://api.coingecko.com/api/v3/simple/price?ids=" +
             ids.join(",") + "&vs_currencies=cad&include_last_updated_at=true";
-          gecko.get(url, 8000).then(function (data) {
+          var initial = firstPull;
+          firstPull = false;
+          gecko.get(url, 8000, initial).then(function (data) {
             ids.forEach(function (id) {
               var row = data && data[id];
               var price = Number(row && row.cad);
@@ -655,6 +793,7 @@
         var svg = document.getElementById(cfg.ids.svg);
         var tableBody = document.getElementById(cfg.ids.table);
         var statusEl = cfg.ids.status ? document.getElementById(cfg.ids.status) : null;
+        var placeholderEl = cfg.ids.placeholder ? document.getElementById(cfg.ids.placeholder) : null;
         if (!spotEl || !svg || !wrapEl || !messageEl || !readoutEl || !metaEl || !tableBody) return;
 
         var state = {
@@ -665,6 +804,11 @@
           cursorOn: false,
           error: "",
           status: "",
+          showingCache: false,
+          cachedAt: 0,
+          spotFromCache: false,
+          spotSavedAt: 0,
+          didInitial: false,
           range: cfg.ranges ? cfg.ranges[0] : null,
           cache: {},
           gen: 0
@@ -688,12 +832,17 @@
           statusEl.textContent = state.status;
         }
 
+        function setPlaceholder(on) {
+          if (placeholderEl) placeholderEl.hidden = !on;
+        }
+
         function showMessage(text, isError) {
           messageEl.hidden = false;
           messageEl.textContent = text;
           messageEl.classList.toggle("is-error", !!isError);
           svg.classList.add("is-hidden");
           readoutEl.hidden = true;
+          setPlaceholder(!isError);
           if (statusEl) {
             statusEl.hidden = true;
             statusEl.textContent = "";
@@ -751,9 +900,18 @@
               var clock = formatClock(state.spot.updatedAt);
               if (clock) bits.push("spot " + clock);
             }
+            if (state.showingCache && state.cachedAt) {
+              bits.push("cached " + ageText(state.cachedAt));
+            } else if (state.spotFromCache && state.spotSavedAt) {
+              bits.push("spot cached " + ageText(state.spotSavedAt));
+            }
             metaEl.textContent = bits.join(" · ");
           } else if (state.spot && state.spot.updatedAt) {
-            metaEl.textContent = "Spot updated " + formatClock(state.spot.updatedAt);
+            var spotBits = ["Spot updated " + formatClock(state.spot.updatedAt)];
+            if (state.spotFromCache && state.spotSavedAt) spotBits.push("cached " + ageText(state.spotSavedAt));
+            metaEl.textContent = spotBits.join(" · ");
+          } else if (state.spotFromCache && state.spotSavedAt) {
+            metaEl.textContent = "Spot cached " + ageText(state.spotSavedAt);
           } else {
             metaEl.textContent = "";
           }
@@ -1031,6 +1189,8 @@
           messageEl.hidden = true;
           svg.classList.remove("is-hidden");
           readoutEl.hidden = false;
+          setPlaceholder(false);
+          noteChartVisible(cfg.timingId);
           if (state.selected < 0 || state.selected >= points.length) {
             state.selected = points.length - 1;
           }
@@ -1092,7 +1252,6 @@
           var prev = keepCursor && state.points[state.selected] ? state.points[state.selected].t : null;
           state.points = points;
           state.error = "";
-          state.status = "";
           if (prev != null) {
             var matched = -1;
             for (var i = 0; i < points.length; i++) {
@@ -1133,16 +1292,22 @@
           var rangeId = range ? range.id : "fixed";
           var days = range ? range.days : null;
           var gen = ++state.gen;
+          var useInitial = !!cfg.coinId && days === 7 && !state.didInitial && (attempt || 1) === 1;
+          if (useInitial) state.didInitial = true;
           setBusy(true);
-          var pending = days == null ? cfg.fetchHistory(fetchJson) : cfg.fetchHistory(fetchJson, days);
+          var pending = days == null ? cfg.fetchHistory(fetchJson) : cfg.fetchHistory(fetchJson, days, useInitial);
           return pending.then(function (points) {
             if (!points || points.length < 2) throw new Error("short");
             var prevCache = state.cache[rangeId];
             if (!prevCache || !(prevCache.gen > gen)) {
-              state.cache[rangeId] = { points: points, fetchedAt: Date.now(), gen: gen };
+              state.cache[rangeId] = { points: points, fetchedAt: Date.now(), gen: gen, fromNetwork: true };
             }
+            if (cfg.seriesKey) saveSeries(cfg.seriesKey(range), points);
             if (gen !== state.gen) return;
             if ((state.range ? state.range.id : "fixed") !== rangeId) return;
+            state.showingCache = false;
+            state.cachedAt = 0;
+            state.status = "";
             rememberSelection(points, state.cursorOn);
             setBusy(false);
           }).catch(function (err) {
@@ -1162,7 +1327,10 @@
             }
             var message = explainFetchError(err, fallback);
             if (state.points.length) {
-              state.status = message.replace(/\.\s*$/, "") + ". Still showing the last prices that loaded.";
+              var cachedNote = state.showingCache && state.cachedAt
+                ? " Showing cached prices from " + ageText(state.cachedAt) + "."
+                : " Still showing the last prices that loaded.";
+              state.status = message.replace(/\.\s*$/, ".") + cachedNote;
               showStatus();
               updateSummary();
             } else {
@@ -1175,20 +1343,39 @@
           });
         }
 
+        function showCached(points, savedAt, refresh) {
+          state.showingCache = true;
+          state.cachedAt = savedAt;
+          state.status = "Cached · saved " + ageText(savedAt) + (refresh ? ". Refreshing…" : ".");
+          state.cursorOn = false;
+          rememberSelection(points, false);
+        }
+
         function selectRange(id) {
           var next = findRange(id);
           if (!next || (state.range && state.range.id === id)) return;
           state.range = next;
           updateChrome();
+          clearLive();
           var cached = state.cache[id];
-          var fresh = cached && (Date.now() - cached.fetchedAt < cfg.historyMs);
+          var fresh = cached && cached.fromNetwork && (Date.now() - cached.fetchedAt < cfg.historyMs);
           if (cached && fresh) {
+            state.showingCache = false;
+            state.cachedAt = 0;
+            state.status = "";
             rememberSelection(cached.points, false);
             setBusy(false);
             return;
           }
-          if (cached) {
-            rememberSelection(cached.points, false);
+          if (cached && cached.points && cached.points.length >= 2) {
+            showCached(cached.points, cached.fetchedAt, true);
+            loadHistory(1);
+            return;
+          }
+          var stored = cfg.seriesKey ? loadSeries(cfg.seriesKey(next)) : null;
+          if (stored) {
+            state.cache[id] = { points: stored.points, fetchedAt: stored.savedAt, gen: 0, fromNetwork: false };
+            showCached(stored.points, stored.savedAt, true);
             loadHistory(1);
             return;
           }
@@ -1196,6 +1383,8 @@
           state.cursorOn = false;
           state.selected = -1;
           state.error = "";
+          state.showingCache = false;
+          state.cachedAt = 0;
           state.status = "";
           lastDrawKey = "";
           showMessage(next.loading);
@@ -1209,6 +1398,9 @@
             if (!spot || !Number.isFinite(spot.price) || spot.price <= 0) throw new Error("bad spot");
             state.spot = spot;
             state.spotStatus = "ok";
+            state.spotFromCache = false;
+            state.spotSavedAt = 0;
+            if (cfg.spotStorageKey) saveSpot(cfg.spotStorageKey, spot);
             render();
           }).catch(function () {
             if (state.spotStatus !== "ok") {
@@ -1216,6 +1408,16 @@
               updateSummary();
             }
           });
+        }
+
+        function clearLive() {
+          if (gesture && gesture.id != null) {
+            try { svg.releasePointerCapture(gesture.id); } catch (ignore) {}
+          }
+          gesture = null;
+          if (!state.points.length || !state.cursorOn) return;
+          state.cursorOn = false;
+          setReadout(state.points.length - 1, false);
         }
 
         svg.addEventListener("pointerdown", function (evt) {
@@ -1256,24 +1458,31 @@
 
         svg.addEventListener("pointerup", function (evt) {
           if (evt.pointerType === "mouse") return;
-          if (!gesture || evt.pointerId !== gesture.id) return;
-          var dx = Math.abs(evt.clientX - gesture.x);
-          var dy = Math.abs(evt.clientY - gesture.y);
-          var tap = !gesture.locked && dx < 8 && dy < 8;
-          var locked = gesture.locked;
-          gesture = null;
-          if (tap || locked) selectFromEvent(evt);
+          if (gesture && evt.pointerId === gesture.id) {
+            var dx = Math.abs(evt.clientX - gesture.x);
+            var dy = Math.abs(evt.clientY - gesture.y);
+            var tap = !gesture.locked && dx < 8 && dy < 8;
+            var locked = gesture.locked;
+            try { svg.releasePointerCapture(evt.pointerId); } catch (ignore) {}
+            gesture = null;
+            if (tap || locked) selectFromEvent(evt);
+          }
+          clearLive();
         });
 
         svg.addEventListener("pointercancel", function (evt) {
           if (gesture && evt.pointerId === gesture.id) gesture = null;
+          clearLive();
         });
 
         svg.addEventListener("pointerleave", function (evt) {
           if (evt.pointerType && evt.pointerType !== "mouse") return;
-          if (!state.points.length) return;
-          state.cursorOn = false;
-          setReadout(state.points.length - 1, false);
+          clearLive();
+        });
+
+        document.addEventListener("pointerdown", function (evt) {
+          if (svg.contains(evt.target)) return;
+          clearLive();
         });
 
         if (cfg.ranges && cfg.ids.ranges) {
@@ -1296,10 +1505,36 @@
 
         updateChrome();
 
+        var spotKey = cfg.spotStorageKey || cfg.coinId;
+        var storedSpot = spotKey ? loadSpotStored(spotKey) : null;
+        if (storedSpot) {
+          state.spot = { price: storedSpot.price, updatedAt: storedSpot.updatedAt };
+          state.spotStatus = "ok";
+          state.spotFromCache = true;
+          state.spotSavedAt = storedSpot.savedAt;
+        }
+        var initialKey = cfg.seriesKey ? cfg.seriesKey(state.range) : null;
+        var storedSeries = initialKey ? loadSeries(initialKey) : null;
+        if (storedSeries) {
+          var initialId = state.range ? state.range.id : "fixed";
+          state.cache[initialId] = {
+            points: storedSeries.points,
+            fetchedAt: storedSeries.savedAt,
+            gen: 0,
+            fromNetwork: false
+          };
+          showCached(storedSeries.points, storedSeries.savedAt, true);
+        } else if (storedSpot) {
+          updateSummary();
+        }
+
         if (cfg.coinId) {
           spotBook.watch(cfg.coinId, cfg.maxRate || 1000, function (spot) {
             state.spot = spot;
             state.spotStatus = "ok";
+            state.spotFromCache = false;
+            state.spotSavedAt = 0;
+            saveSpot(cfg.coinId, spot);
             render();
           }, function () {
             if (state.spotStatus !== "ok") {
@@ -1465,7 +1700,12 @@
             note: opts.prefix + "-note",
             ranges: opts.prefix + "-ranges",
             status: opts.prefix + "-status",
-            caption: opts.prefix + "-caption"
+            caption: opts.prefix + "-caption",
+            placeholder: opts.prefix + "-placeholder"
+          },
+          timingId: opts.prefix,
+          seriesKey: function (range) {
+            return opts.coinId + ":" + (range && range.days ? range.days : 7);
           },
           gradientId: opts.prefix + "-fill",
           cursorId: opts.prefix + "-cursor",
@@ -1499,10 +1739,10 @@
             return Object.keys(lastByDay).sort().map(function (date) { return lastByDay[date]; });
           },
           tableWhen: function (point) { return formatStamp(point.t); },
-          fetchHistory: function (_getJson, days) {
+          fetchHistory: function (_getJson, days, initial) {
             var url = "https://api.coingecko.com/api/v3/coins/" + opts.coinId +
               "/market_chart?vs_currency=cad&days=" + days;
-            return gecko.get(url, 15000).then(function (data) {
+            return gecko.get(url, 15000, !!initial && days === 7).then(function (data) {
               return parseCoinSeries(data, days, opts.maxRate);
             });
           }
@@ -1518,8 +1758,12 @@
           wrap: "silver-chart-wrap",
           svg: "silver-chart",
           table: "silver-table-body",
-          status: "silver-status"
+          status: "silver-status",
+          placeholder: "silver-placeholder"
         },
+        timingId: "silver",
+        spotStorageKey: "silver",
+        seriesKey: function () { return "silver:7"; },
         gradientId: "silver-fill",
         cursorId: "silver-cursor",
         guideId: "silver-guide",
