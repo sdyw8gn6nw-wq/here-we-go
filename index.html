@@ -20,13 +20,16 @@
       color: var(--white);
       background: linear-gradient(160deg, var(--bg) 0%, var(--mid) 55%, var(--light) 100%);
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      justify-content: safe center;
       padding: 2rem;
     }
     main {
       max-width: 40rem;
       width: 100%;
+      min-width: 0;
       text-align: center;
       background: rgba(11, 31, 58, 0.45);
       border: 1px solid rgba(214, 235, 255, 0.25);
@@ -85,11 +88,47 @@
       background: rgba(5, 16, 32, 0.4);
       border: 1px solid rgba(214, 235, 255, 0.22);
       border-radius: 0.75rem;
-      padding: 0.35rem 0.2rem 0.45rem;
+      padding: 0.55rem 0.2rem 0.45rem;
+    }
+    .range-toggle {
+      display: flex;
+      justify-content: center;
+      gap: 0.4rem;
+      margin: 0.1rem 0.35rem 0.45rem;
+    }
+    .range-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      border: 1px solid rgba(214, 235, 255, 0.4);
+      background: rgba(11, 31, 58, 0.35);
+      color: var(--pale);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      padding: 0.4rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      -webkit-tap-highlight-color: rgba(214, 235, 255, 0.28);
+    }
+    .range-btn.is-active {
+      background: var(--pale);
+      color: var(--bg);
+      border-color: var(--pale);
+    }
+    .range-btn:hover {
+      border-color: var(--white);
+    }
+    .range-btn:focus-visible {
+      outline: 2px solid var(--white);
+      outline-offset: 2px;
     }
     .chart-message {
       padding: 2.4rem 0.75rem;
       font-size: 0.9rem;
+    }
+    .chart-message.is-error {
+      color: #ffe8a3;
     }
     .price-chart {
       width: 100%;
@@ -97,15 +136,35 @@
       display: block;
       touch-action: pan-y;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      cursor: crosshair;
     }
     .price-chart.is-hidden {
       display: none;
     }
     .price-readout {
-      min-height: 1.3rem;
-      margin: 0.15rem 0.4rem 0.1rem;
-      font-size: 0.85rem;
+      min-height: 1.35rem;
+      margin: 0.05rem 0.45rem 0.4rem;
+      padding: 0.32rem 0.55rem;
+      border-radius: 0.45rem;
+      background: rgba(214, 235, 255, 0.1);
+      font-size: 0.86rem;
+      font-weight: 600;
       font-variant-numeric: tabular-nums;
+      color: var(--white);
+      line-height: 1.35;
+      text-align: center;
+      user-select: none;
+    }
+    .price-readout.is-live {
+      background: rgba(214, 235, 255, 0.22);
+    }
+    .chart-status {
+      margin: 0.25rem 0.5rem 0.15rem;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      color: #ffe8a3;
     }
     .price-note {
       margin-top: 0.65rem;
@@ -124,6 +183,7 @@
       margin: -1px;
       overflow: hidden;
       clip: rect(0, 0, 0, 0);
+      clip-path: inset(50%);
       white-space: nowrap;
       border: 0;
     }
@@ -160,89 +220,45 @@
       color: var(--pale);
     }
     .playlist-sub {
-      margin: 0.35rem 0 1rem;
+      margin: 0.35rem 0 0.85rem;
       font-size: 0.9rem;
     }
-    .playlist-grid {
+    .pick-list {
       list-style: none;
       margin: 0;
       padding: 0;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.75rem;
-    }
-    .playlist-grid a {
-      display: flex;
-      flex-direction: column;
-      height: 100%;
-      text-decoration: none;
-      color: inherit;
-      background: rgba(5, 16, 32, 0.4);
-      border: 1px solid rgba(214, 235, 255, 0.22);
-      border-radius: 0.75rem;
-      overflow: hidden;
       text-align: left;
-      transition: background 0.15s ease, transform 0.15s ease, border-color 0.15s ease;
     }
-    .playlist-grid a:hover {
-      background: rgba(5, 16, 32, 0.55);
-      border-color: rgba(214, 235, 255, 0.5);
-      transform: translateY(-2px);
+    .pick-list li + li {
+      border-top: 1px solid rgba(214, 235, 255, 0.16);
     }
-    .playlist-grid a:focus-visible {
+    .pick-list a {
+      display: flex;
+      align-items: baseline;
+      gap: 0.75rem;
+      padding: 0.62rem 0.25rem;
+      text-decoration: none;
+      color: var(--white);
+      border-radius: 0.4rem;
+      -webkit-tap-highlight-color: rgba(214, 235, 255, 0.28);
+    }
+    .pick-list a:hover {
+      background: rgba(214, 235, 255, 0.08);
+    }
+    .pick-list a:focus-visible {
       outline: 2px solid var(--pale);
       outline-offset: 2px;
+      background: rgba(214, 235, 255, 0.08);
     }
-    .playlist-art {
-      position: relative;
-      display: block;
-      background: rgba(5, 16, 32, 0.65);
-    }
-    .playlist-art img {
-      display: block;
-      width: 100%;
-      height: auto;
-      aspect-ratio: 16 / 9;
-      object-fit: cover;
-      object-position: center;
-    }
-    .playlist-num {
-      position: absolute;
-      top: 0.4rem;
-      left: 0.4rem;
-      min-width: 1.6rem;
-      padding: 0.12rem 0.4rem;
-      border-radius: 999px;
-      background: var(--pale);
-      color: var(--bg);
-      font-size: 0.72rem;
+    .pick-num {
+      flex: 0 0 2.1rem;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
-      line-height: 1.2;
-      text-align: center;
-    }
-    .playlist-copy {
-      display: flex;
-      flex-direction: column;
-      gap: 0.1rem;
-      padding: 0.5rem 0.55rem 0.6rem;
-    }
-    .playlist-artist {
-      font-size: 0.72rem;
-      font-weight: 600;
-      line-height: 1.3;
       color: var(--light);
     }
-    .playlist-title {
-      font-size: 0.84rem;
-      font-weight: 700;
-      line-height: 1.3;
-      color: var(--white);
-    }
-    @media (min-width: 640px) {
-      .playlist-grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
-      }
+    .pick-name {
+      font-weight: 600;
+      line-height: 1.35;
     }
     @media (max-width: 540px) {
       body { padding: 1rem 0.75rem; }
@@ -261,9 +277,10 @@
       <p class="price-spot" id="silver-spot">Loading spot price…</p>
       <p class="price-meta" id="silver-meta"></p>
       <div class="chart-card" id="silver-chart-wrap">
+        <p class="price-readout" id="silver-readout" hidden></p>
         <p class="chart-message" id="silver-chart-message">Loading the last 7 days…</p>
         <svg id="silver-chart" class="price-chart is-hidden" role="img" aria-labelledby="silver-heading"></svg>
-        <p class="price-readout" id="silver-readout" hidden></p>
+        <p class="chart-status" id="silver-status" role="status" hidden></p>
       </div>
       <p class="price-note" id="silver-note">
         CAD per troy ounce, about the last 7 days. Daily points are delayed reference rates from
@@ -274,160 +291,162 @@
         converted to CAD per ounce with the latest
         <a href="https://frankfurter.dev/currencies/usd/cad/" target="_blank" rel="noopener noreferrer">Frankfurter</a>
         USD to CAD rate, not tick-by-tick.
+        Hover, tap, or drag across the chart to read a point.
       </p>
-      <table class="sr-only" id="silver-table">
+      <div class="sr-only">
+      <table id="silver-table">
         <caption>Daily silver reference rates in CAD per troy ounce</caption>
         <thead>
           <tr><th scope="col">Date</th><th scope="col">CAD per oz</th></tr>
         </thead>
         <tbody id="silver-table-body"></tbody>
       </table>
+      </div>
     </section>
     <section class="price-block" aria-labelledby="tfuel-heading">
       <h2 id="tfuel-heading">TFUEL — weekly</h2>
       <p class="price-spot" id="tfuel-spot">Loading spot price…</p>
       <p class="price-meta" id="tfuel-meta"></p>
       <div class="chart-card" id="tfuel-chart-wrap">
+        <div class="range-toggle" id="tfuel-ranges" role="group" aria-label="TFUEL chart range">
+          <button type="button" class="range-btn is-active" data-range="7" aria-pressed="true">7 days</button>
+          <button type="button" class="range-btn" data-range="30" aria-pressed="false">1 month</button>
+        </div>
+        <p class="price-readout" id="tfuel-readout" hidden></p>
         <p class="chart-message" id="tfuel-chart-message">Loading the last 7 days…</p>
         <svg id="tfuel-chart" class="price-chart is-hidden" role="img" aria-labelledby="tfuel-heading"></svg>
-        <p class="price-readout" id="tfuel-readout" hidden></p>
+        <p class="chart-status" id="tfuel-status" role="status" hidden></p>
       </div>
       <p class="price-note" id="tfuel-note">
         Theta Fuel (TFUEL) in Canadian dollars (CAD), about the last 7 days. The line is hourly and the axis is scaled to this week’s range.
+        Hover, tap, or drag across the chart to read a point.
         The spot price is a near-realtime indicative quote from
         <a href="https://www.coingecko.com/en/coins/theta-fuel" target="_blank" rel="noopener noreferrer">CoinGecko</a>,
         not tick-by-tick.
       </p>
-      <table class="sr-only" id="tfuel-table">
-        <caption>Theta Fuel (TFUEL) prices in CAD</caption>
+      <div class="sr-only">
+      <table id="tfuel-table">
+        <caption id="tfuel-caption">Theta Fuel (TFUEL) daily prices in CAD, last 7 days</caption>
         <thead>
           <tr><th scope="col">Time (UTC)</th><th scope="col">CAD</th></tr>
         </thead>
         <tbody id="tfuel-table-body"></tbody>
       </table>
+      </div>
     </section>
     <section class="price-block" aria-labelledby="theta-heading">
       <h2 id="theta-heading">THETA — weekly</h2>
       <p class="price-spot" id="theta-spot">Loading spot price…</p>
       <p class="price-meta" id="theta-meta"></p>
       <div class="chart-card" id="theta-chart-wrap">
+        <div class="range-toggle" id="theta-ranges" role="group" aria-label="THETA chart range">
+          <button type="button" class="range-btn is-active" data-range="7" aria-pressed="true">7 days</button>
+          <button type="button" class="range-btn" data-range="30" aria-pressed="false">1 month</button>
+        </div>
+        <p class="price-readout" id="theta-readout" hidden></p>
         <p class="chart-message" id="theta-chart-message">Loading the last 7 days…</p>
         <svg id="theta-chart" class="price-chart is-hidden" role="img" aria-labelledby="theta-heading"></svg>
-        <p class="price-readout" id="theta-readout" hidden></p>
+        <p class="chart-status" id="theta-status" role="status" hidden></p>
       </div>
       <p class="price-note" id="theta-note">
         Theta Network (THETA) in Canadian dollars (CAD), about the last 7 days. THETA is the network token; Theta Fuel (TFUEL) is the chart above.
         The line is hourly and the axis is scaled to this week’s range.
+        Hover, tap, or drag across the chart to read a point.
         The spot price is a near-realtime indicative quote from
         <a href="https://www.coingecko.com/en/coins/theta-network" target="_blank" rel="noopener noreferrer">CoinGecko</a>,
         not tick-by-tick.
       </p>
-      <table class="sr-only" id="theta-table">
-        <caption>Theta Network (THETA) prices in CAD</caption>
+      <div class="sr-only">
+      <table id="theta-table">
+        <caption id="theta-caption">Theta Network (THETA) daily prices in CAD, last 7 days</caption>
         <thead>
           <tr><th scope="col">Time (UTC)</th><th scope="col">CAD</th></tr>
         </thead>
         <tbody id="theta-table-body"></tbody>
       </table>
+      </div>
+    </section>
+    <section class="price-block" aria-labelledby="btc-heading">
+      <h2 id="btc-heading">BTC — weekly</h2>
+      <p class="price-spot" id="btc-spot">Loading spot price…</p>
+      <p class="price-meta" id="btc-meta"></p>
+      <div class="chart-card" id="btc-chart-wrap">
+        <div class="range-toggle" id="btc-ranges" role="group" aria-label="Bitcoin chart range">
+          <button type="button" class="range-btn is-active" data-range="7" aria-pressed="true">7 days</button>
+          <button type="button" class="range-btn" data-range="30" aria-pressed="false">1 month</button>
+        </div>
+        <p class="price-readout" id="btc-readout" hidden></p>
+        <p class="chart-message" id="btc-chart-message">Loading the last 7 days…</p>
+        <svg id="btc-chart" class="price-chart is-hidden" role="img" aria-labelledby="btc-heading"></svg>
+        <p class="chart-status" id="btc-status" role="status" hidden></p>
+      </div>
+      <p class="price-note" id="btc-note">
+        Bitcoin (BTC) in Canadian dollars (CAD), about the last 7 days. The line is hourly and the axis is scaled to this week’s range.
+        Hover, tap, or drag across the chart to read a point.
+        The spot price is a near-realtime indicative quote from
+        <a href="https://www.coingecko.com/en/coins/bitcoin" target="_blank" rel="noopener noreferrer">CoinGecko</a>,
+        not tick-by-tick.
+      </p>
+      <div class="sr-only">
+      <table id="btc-table">
+        <caption id="btc-caption">Bitcoin (BTC) daily prices in CAD, last 7 days</caption>
+        <thead>
+          <tr><th scope="col">Time (UTC)</th><th scope="col">CAD</th></tr>
+        </thead>
+        <tbody id="btc-table-body"></tbody>
+      </table>
+      </div>
     </section>
     <section class="playlist" aria-labelledby="playlist-heading">
       <h2 id="playlist-heading">Playlist picks</h2>
       <p class="playlist-sub">From the '80s Hard Rock &amp; Hair Metal Mix</p>
-      <ul class="playlist-grid">
+      <ul class="pick-list">
         <li>
           <a href="https://www.youtube.com/watch?v=5ETENrv8cnU" target="_blank" rel="noopener noreferrer">
-            <span class="playlist-art">
-              <img src="https://img.youtube.com/vi/5ETENrv8cnU/hqdefault.jpg" alt="Firehouse – Love of a Lifetime" width="480" height="360" loading="lazy">
-              <span class="playlist-num">1</span>
-            </span>
-            <span class="playlist-copy">
-              <span class="playlist-artist">Firehouse</span>
-              <span class="playlist-title">Love of a Lifetime</span>
-            </span>
+            <span class="pick-num">1</span>
+            <span class="pick-name">Firehouse – Love of a Lifetime</span>
           </a>
         </li>
         <li>
           <a href="https://www.youtube.com/watch?v=dQSkuDWhaAo" target="_blank" rel="noopener noreferrer">
-            <span class="playlist-art">
-              <img src="https://img.youtube.com/vi/dQSkuDWhaAo/hqdefault.jpg" alt="Firehouse – When I Look into Your Eyes" width="480" height="360" loading="lazy">
-              <span class="playlist-num">2</span>
-            </span>
-            <span class="playlist-copy">
-              <span class="playlist-artist">Firehouse</span>
-              <span class="playlist-title">When I Look into Your Eyes</span>
-            </span>
+            <span class="pick-num">2</span>
+            <span class="pick-name">Firehouse – When I Look into Your Eyes</span>
           </a>
         </li>
         <li>
           <a href="https://www.youtube.com/watch?v=lW0FpcOEEcM" target="_blank" rel="noopener noreferrer">
-            <span class="playlist-art">
-              <img src="https://img.youtube.com/vi/lW0FpcOEEcM/hqdefault.jpg" alt="Cinderella – Nobody's Fool" width="480" height="360" loading="lazy">
-              <span class="playlist-num">5</span>
-            </span>
-            <span class="playlist-copy">
-              <span class="playlist-artist">Cinderella</span>
-              <span class="playlist-title">Nobody's Fool</span>
-            </span>
+            <span class="pick-num">5</span>
+            <span class="pick-name">Cinderella – Nobody's Fool</span>
           </a>
         </li>
         <li>
           <a href="https://www.youtube.com/watch?v=jhdFe3evXpk" target="_blank" rel="noopener noreferrer">
-            <span class="playlist-art">
-              <img src="https://img.youtube.com/vi/jhdFe3evXpk/hqdefault.jpg" alt="Dire Straits – Brothers in Arms" width="480" height="360" loading="lazy">
-              <span class="playlist-num">11</span>
-            </span>
-            <span class="playlist-copy">
-              <span class="playlist-artist">Dire Straits</span>
-              <span class="playlist-title">Brothers in Arms</span>
-            </span>
+            <span class="pick-num">11</span>
+            <span class="pick-name">Dire Straits – Brothers in Arms</span>
           </a>
         </li>
         <li>
           <a href="https://www.youtube.com/watch?v=WyF8RHM1OCg" target="_blank" rel="noopener noreferrer">
-            <span class="playlist-art">
-              <img src="https://img.youtube.com/vi/WyF8RHM1OCg/hqdefault.jpg" alt="Whitesnake – Here I Go Again" width="480" height="360" loading="lazy">
-              <span class="playlist-num">19</span>
-            </span>
-            <span class="playlist-copy">
-              <span class="playlist-artist">Whitesnake</span>
-              <span class="playlist-title">Here I Go Again</span>
-            </span>
+            <span class="pick-num">19</span>
+            <span class="pick-name">Whitesnake – Here I Go Again</span>
           </a>
         </li>
         <li>
           <a href="https://www.youtube.com/watch?v=GOJk0HW_hJw" target="_blank" rel="noopener noreferrer">
-            <span class="playlist-art">
-              <img src="https://img.youtube.com/vi/GOJk0HW_hJw/hqdefault.jpg" alt="Whitesnake – Is This Love" width="480" height="360" loading="lazy">
-              <span class="playlist-num">20</span>
-            </span>
-            <span class="playlist-copy">
-              <span class="playlist-artist">Whitesnake</span>
-              <span class="playlist-title">Is This Love</span>
-            </span>
+            <span class="pick-num">20</span>
+            <span class="pick-name">Whitesnake – Is This Love</span>
           </a>
         </li>
         <li>
           <a href="https://www.youtube.com/watch?v=YHRvDo8rUoQ" target="_blank" rel="noopener noreferrer">
-            <span class="playlist-art">
-              <img src="https://img.youtube.com/vi/YHRvDo8rUoQ/hqdefault.jpg" alt="Alphaville – Forever Young" width="480" height="360" loading="lazy">
-              <span class="playlist-num">78</span>
-            </span>
-            <span class="playlist-copy">
-              <span class="playlist-artist">Alphaville</span>
-              <span class="playlist-title">Forever Young</span>
-            </span>
+            <span class="pick-num">78</span>
+            <span class="pick-name">Alphaville – Forever Young</span>
           </a>
         </li>
         <li>
           <a href="https://www.youtube.com/watch?v=6NXnxTNIWkc" target="_blank" rel="noopener noreferrer">
-            <span class="playlist-art">
-              <img src="https://img.youtube.com/vi/6NXnxTNIWkc/hqdefault.jpg" alt="4 Non Blondes – What's Up" width="480" height="360" loading="lazy">
-              <span class="playlist-num">80</span>
-            </span>
-            <span class="playlist-copy">
-              <span class="playlist-artist">4 Non Blondes</span>
-              <span class="playlist-title">What's Up</span>
-            </span>
+            <span class="pick-num">80</span>
+            <span class="pick-name">4 Non Blondes – What's Up</span>
           </a>
         </li>
       </ul>
@@ -436,6 +455,8 @@
   <script>
     (function () {
       var SVG_NS = "http://www.w3.org/2000/svg";
+      var HISTORY_MS = 15 * 60 * 1000;
+      var GECKO_GAP_MS = 6500;
 
       function isoDaysAgo(days) {
         var d = new Date();
@@ -461,7 +482,7 @@
       }
 
       function formatDay(iso, withWeekday) {
-        var parts = iso.split("-");
+        var parts = String(iso).split("-");
         var dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
         var opts = { month: "short", day: "numeric", timeZone: "UTC" };
         if (withWeekday) opts.weekday = "short";
@@ -504,6 +525,31 @@
         });
       }
 
+      function explainFetchError(err, fallback) {
+        if (err && err.name === "AbortError") {
+          return "The price request timed out. Wait a moment, then select that range again.";
+        }
+        var msg = err && err.message ? String(err.message) : "";
+        if (msg === "HTTP 429") {
+          return "CoinGecko is rate-limiting requests right now (HTTP 429). Wait a moment, then select that range again.";
+        }
+        if (/^HTTP \d+$/.test(msg)) return fallback + " (" + msg + ")";
+        if (!msg || /Failed to fetch|NetworkError|Load failed|Network request failed/i.test(msg) || err && err.name === "TypeError") {
+          return "CoinGecko did not answer this request. The free endpoint often does that when it is rate-limiting, and the browser then hides the status. Wait a moment, then select that range again.";
+        }
+        return fallback;
+      }
+
+      function shouldRetry(err) {
+        if (!err) return false;
+        if (err.name === "AbortError") return true;
+        var msg = String(err.message || "");
+        if (msg === "HTTP 429") return false;
+        if (/^HTTP 4/.test(msg)) return false;
+        if (/Failed to fetch|NetworkError|Load failed/i.test(msg) || err.name === "TypeError") return false;
+        return true;
+      }
+
       function svgEl(name, attrs, text) {
         var node = document.createElementNS(SVG_NS, name);
         if (attrs) {
@@ -515,6 +561,91 @@
         return node;
       }
 
+      var gecko = (function () {
+        var chain = Promise.resolve();
+        var nextAt = 0;
+        function get(url, timeoutMs) {
+          var task = chain.then(function () {
+            var wait = Math.max(0, nextAt - Date.now());
+            if (wait) return new Promise(function (resolve) { setTimeout(resolve, wait); });
+            return null;
+          }).then(function () {
+            return fetchJson(url, timeoutMs || 15000);
+          }).then(function (data) {
+            nextAt = Date.now() + GECKO_GAP_MS;
+            return data;
+          }, function (err) {
+            var msg = err && err.message ? String(err.message) : "";
+            var limited = msg === "HTTP 429" || /Failed to fetch|NetworkError|Load failed/i.test(msg) || (err && err.name === "TypeError");
+            nextAt = Date.now() + (limited ? 20000 : GECKO_GAP_MS);
+            throw err;
+          });
+          chain = task.then(function () { return null; }, function () { return null; });
+          return task;
+        }
+        return { get: get };
+      })();
+
+      var spotBook = (function () {
+        var ids = [];
+        var hooks = {};
+        var started = false;
+        var pulling = false;
+        var lastPull = 0;
+        var timer = null;
+
+        function watch(id, maxPrice, onOk, onErr) {
+          if (ids.indexOf(id) === -1) ids.push(id);
+          hooks[id] = { onOk: onOk, onErr: onErr, max: maxPrice };
+        }
+
+        function schedule(delay) {
+          clearTimeout(timer);
+          timer = setTimeout(pull, delay);
+        }
+
+        function pull() {
+          if (pulling || !ids.length) return;
+          pulling = true;
+          clearTimeout(timer);
+          var url = "https://api.coingecko.com/api/v3/simple/price?ids=" +
+            ids.join(",") + "&vs_currencies=cad&include_last_updated_at=true";
+          gecko.get(url, 8000).then(function (data) {
+            ids.forEach(function (id) {
+              var row = data && data[id];
+              var price = Number(row && row.cad);
+              var max = hooks[id].max;
+              if (!row || !Number.isFinite(price) || price <= 0 || price > max) {
+                hooks[id].onErr();
+                return;
+              }
+              var updatedAt = "";
+              if (row.last_updated_at) updatedAt = new Date(row.last_updated_at * 1000).toISOString();
+              hooks[id].onOk({ price: price, updatedAt: updatedAt });
+            });
+          }).catch(function () {
+            ids.forEach(function (id) { hooks[id].onErr(); });
+          }).then(function () {
+            pulling = false;
+            lastPull = Date.now();
+            schedule(90 * 1000);
+          });
+        }
+
+        function start() {
+          if (started) return;
+          started = true;
+          pull();
+          document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState !== "visible") return;
+            if (pulling || Date.now() - lastPull < 15000) return;
+            pull();
+          });
+        }
+
+        return { watch: watch, start: start };
+      })();
+
       function mountChart(cfg) {
         var spotEl = document.getElementById(cfg.ids.spot);
         var metaEl = document.getElementById(cfg.ids.meta);
@@ -523,18 +654,70 @@
         var wrapEl = document.getElementById(cfg.ids.wrap);
         var svg = document.getElementById(cfg.ids.svg);
         var tableBody = document.getElementById(cfg.ids.table);
-        if (!spotEl || !svg || !wrapEl) return;
+        var statusEl = cfg.ids.status ? document.getElementById(cfg.ids.status) : null;
+        if (!spotEl || !svg || !wrapEl || !messageEl || !readoutEl || !metaEl || !tableBody) return;
 
-        var state = { points: [], spot: null, spotStatus: "loading", selected: -1, error: "" };
+        var state = {
+          points: [],
+          spot: null,
+          spotStatus: "loading",
+          selected: -1,
+          cursorOn: false,
+          error: "",
+          status: "",
+          range: cfg.ranges ? cfg.ranges[0] : null,
+          cache: {},
+          gen: 0
+        };
         var lastDrawKey = "";
         var lastWidth = 0;
+        var gesture = null;
 
-        function showMessage(text) {
+        function setBusy(busy) {
+          wrapEl.setAttribute("aria-busy", busy ? "true" : "false");
+        }
+
+        function showStatus() {
+          if (!statusEl) return;
+          if (!state.status) {
+            statusEl.hidden = true;
+            statusEl.textContent = "";
+            return;
+          }
+          statusEl.hidden = false;
+          statusEl.textContent = state.status;
+        }
+
+        function showMessage(text, isError) {
           messageEl.hidden = false;
           messageEl.textContent = text;
+          messageEl.classList.toggle("is-error", !!isError);
           svg.classList.add("is-hidden");
           readoutEl.hidden = true;
+          if (statusEl) {
+            statusEl.hidden = true;
+            statusEl.textContent = "";
+          }
           lastDrawKey = "";
+        }
+
+        function updateChrome() {
+          var range = state.range;
+          if (!range) return;
+          var heading = document.getElementById(cfg.ids.heading);
+          if (heading) heading.textContent = range.heading;
+          var note = document.getElementById(cfg.ids.note);
+          if (note && range.noteHtml) note.innerHTML = range.noteHtml;
+          var caption = document.getElementById(cfg.ids.caption);
+          if (caption && range.caption) caption.textContent = range.caption;
+          var rangeRoot = document.getElementById(cfg.ids.ranges);
+          if (!rangeRoot) return;
+          var buttons = rangeRoot.querySelectorAll("button");
+          for (var i = 0; i < buttons.length; i++) {
+            var on = buttons[i].getAttribute("data-range") === range.id;
+            buttons[i].classList.toggle("is-active", on);
+            buttons[i].setAttribute("aria-pressed", on ? "true" : "false");
+          }
         }
 
         function updateSummary() {
@@ -595,7 +778,7 @@
         function render() {
           var points = state.points;
           if (points.length < 2) {
-            if (state.error) showMessage(state.error);
+            if (state.error) showMessage(state.error, true);
             updateSummary();
             return;
           }
@@ -604,15 +787,17 @@
           if (!width) return;
           var height = width < 480 ? 252 : 286;
           var digits = cfg.digits(points);
-          var spotKey = state.spot ? state.spot.price.toFixed(digits) : "none";
+          var spotKey = state.spot ? state.spot.price.toFixed(Math.min(digits, 6)) : "none";
           var sum = 0;
           points.forEach(function (point) { sum += point.rate; });
-          var drawKey = width + "x" + height + "|" + spotKey + "|" + points.length + "|" +
+          var rangeKey = state.range ? state.range.id : "fixed";
+          var drawKey = rangeKey + "|" + width + "x" + height + "|" + spotKey + "|" + points.length + "|" +
             points[0].t + ":" + points[0].rate + "|" +
             points[points.length - 1].t + ":" + points[points.length - 1].rate + "|" +
             sum.toFixed(8);
           if (drawKey === lastDrawKey) {
             updateSummary();
+            showStatus();
             return;
           }
           lastDrawKey = drawKey;
@@ -628,9 +813,15 @@
           var pad = Math.max(span * 0.18, cfg.padFloor || 0);
           var yMin = min - pad;
           var yMax = max + pad;
-          var ySpan = yMax - yMin;
+          if (min > 0 && yMin < 0) yMin = 0;
+          var ySpan = yMax - yMin || 0.0001;
 
-          var left = digits >= 5 ? (width < 480 ? 64 : 72) : (width < 480 ? 48 : 56);
+          var fontSize = width < 480 ? 11 : 12;
+          var sampleHigh = money(yMax, digits).replace(/^C\$/, "");
+          var sampleLow = money(yMin, digits).replace(/^C\$/, "");
+          var chars = Math.max(sampleHigh.length, sampleLow.length, 4);
+          var left = Math.ceil(chars * fontSize * 0.62) + 18;
+          if (left > width * 0.46) left = Math.floor(width * 0.46);
           var right = 12;
           var top = 16;
           var bottom = width < 480 ? 36 : 32;
@@ -650,16 +841,20 @@
             point.y = yAt(point.rate);
           });
 
-          var labelIndexes = cfg.labelIndexes(points);
+          var labelIndexes = cfg.labelIndexes(points, plotW);
           var labelSlot = plotW / Math.max(1, labelIndexes.length - 1);
-          var shortLabels = labelSlot < 64;
+          var shortBelow = cfg.shortLabelBelow == null ? 64 : cfg.shortLabelBelow;
+          var shortLabels = labelSlot < shortBelow;
 
           while (svg.firstChild) svg.removeChild(svg.firstChild);
           svg.setAttribute("viewBox", "0 0 " + width + " " + height);
           svg.setAttribute("width", String(width));
           svg.setAttribute("height", String(height));
-          svg.setAttribute("aria-label", cfg.aria(points, money, digits));
+          svg.setAttribute("aria-label", cfg.aria(points, money, digits, state.range));
           svg.setAttribute("data-points", String(points.length));
+          svg.setAttribute("data-range", state.range ? state.range.id : "fixed");
+          svg.setAttribute("data-first", String(points[0].t));
+          svg.setAttribute("data-last", String(points[points.length - 1].t));
 
           var defs = svgEl("defs");
           var gradient = svgEl("linearGradient", { id: cfg.gradientId, x1: "0", y1: "0", x2: "0", y2: "1" });
@@ -678,16 +873,18 @@
               x2: String(width - right),
               y2: String(y),
               stroke: "rgba(214,235,255,0.18)",
-              "stroke-width": "1"
+              "stroke-width": "1",
+              "pointer-events": "none"
             }));
             svg.appendChild(svgEl("text", {
               x: String(left - 8),
               y: String(y + 4),
               "text-anchor": "end",
               fill: "#d6ebff",
-              "font-size": width < 480 ? "11" : "12",
-              "font-family": "system-ui, sans-serif"
-            }, money(value, digits).replace("C$", "")));
+              "font-size": String(fontSize),
+              "font-family": "system-ui, sans-serif",
+              "pointer-events": "none"
+            }, money(value, digits).replace(/^C\$/, "")));
           }
 
           svg.appendChild(svgEl("text", {
@@ -696,25 +893,31 @@
             fill: "#d6ebff",
             "font-size": "11",
             "font-family": "system-ui, sans-serif",
-            opacity: "0.85"
+            opacity: "0.85",
+            "pointer-events": "none"
           }, cfg.axisTitle));
 
-          var area = "M " + points[0].x + " " + (top + plotH);
+          var area = "M " + points[0].x.toFixed(2) + " " + (top + plotH);
           var line = "";
           points.forEach(function (point, index) {
             var cmd = index === 0 ? "M " : " L ";
             line += cmd + point.x.toFixed(2) + " " + point.y.toFixed(2);
             area += " L " + point.x.toFixed(2) + " " + point.y.toFixed(2);
           });
-          area += " L " + points[points.length - 1].x + " " + (top + plotH) + " Z";
-          svg.appendChild(svgEl("path", { d: area, fill: "url(#" + cfg.gradientId + ")" }));
+          area += " L " + points[points.length - 1].x.toFixed(2) + " " + (top + plotH) + " Z";
+          svg.appendChild(svgEl("path", {
+            d: area,
+            fill: "url(#" + cfg.gradientId + ")",
+            "pointer-events": "none"
+          }));
           svg.appendChild(svgEl("path", {
             d: line,
             fill: "none",
             stroke: "#b9dcff",
             "stroke-width": "2.5",
             "stroke-linejoin": "round",
-            "stroke-linecap": "round"
+            "stroke-linecap": "round",
+            "pointer-events": "none"
           }));
 
           if (state.spot && Number.isFinite(state.spot.price)) {
@@ -726,59 +929,103 @@
               y2: String(spotY),
               stroke: "#ffe8a3",
               "stroke-width": "1.5",
-              "stroke-dasharray": "4 4"
+              "stroke-dasharray": "4 4",
+              "pointer-events": "none"
             }));
             svg.appendChild(svgEl("text", {
               x: String(width - right),
-              y: String(Math.max(top + 12, spotY - 6)),
+              y: String(Math.max(top + 12, Math.min(top + plotH - 4, spotY - 6))),
               "text-anchor": "end",
               fill: "#ffe8a3",
               "font-size": "11",
-              "font-family": "system-ui, sans-serif"
+              "font-family": "system-ui, sans-serif",
+              "pointer-events": "none"
             }, "spot"));
           }
 
           if (cfg.showDots) {
             points.forEach(function (point, index) {
-              var dot = svgEl("circle", {
+              svg.appendChild(svgEl("circle", {
                 cx: String(point.x),
                 cy: String(point.y),
                 r: index === state.selected ? "5" : "3.5",
                 fill: "#f5f9ff",
                 stroke: "#1e4d8c",
-                "stroke-width": "1.5"
-              });
-              dot.appendChild(svgEl("title", null, cfg.readout(point, money, digits)));
-              svg.appendChild(dot);
+                "stroke-width": "1.5",
+                "pointer-events": "none"
+              }));
             });
           }
 
+          var placed = [];
           labelIndexes.forEach(function (index, labelPos) {
             var point = points[index];
+            if (!point) return;
             var label = shortLabels
               ? String(Number(point.date.slice(8)))
               : formatDay(point.date, false);
+            var fontPx = shortLabels ? 11 : 12;
+            var approx = label.length * fontPx * 0.62;
             var anchor = "middle";
-            if (!shortLabels && cfg.showDots && labelPos === 0) anchor = "start";
-            if (!shortLabels && cfg.showDots && labelPos === labelIndexes.length - 1) anchor = "end";
-            svg.appendChild(svgEl("text", {
+            var leftEdge = point.x - approx / 2;
+            var rightEdge = point.x + approx / 2;
+            var isLast = labelPos === labelIndexes.length - 1;
+            if (!shortLabels && labelPos === 0) {
+              anchor = "start";
+              leftEdge = point.x;
+              rightEdge = point.x + approx;
+            }
+            if (!shortLabels && isLast) {
+              anchor = "end";
+              leftEdge = point.x - approx;
+              rightEdge = point.x;
+            }
+            while (isLast && placed.length > 1 && leftEdge < placed[placed.length - 1].right + 8) {
+              svg.removeChild(placed.pop().node);
+            }
+            var edge = placed.length ? placed[placed.length - 1].right : -Infinity;
+            if (leftEdge < edge + 8) return;
+            var node = svgEl("text", {
               x: String(point.x),
               y: String(height - (shortLabels ? 12 : 10)),
               "text-anchor": anchor,
               fill: "#d6ebff",
-              "font-size": shortLabels ? "11" : "12",
-              "font-family": "system-ui, sans-serif"
-            }, label));
+              "font-size": String(fontPx),
+              "font-family": "system-ui, sans-serif",
+              "pointer-events": "none"
+            }, label);
+            svg.appendChild(node);
+            placed.push({ right: rightEdge, node: node });
           });
 
+          svg.appendChild(svgEl("line", {
+            id: cfg.guideId,
+            x1: "0",
+            x2: "0",
+            y1: String(top),
+            y2: String(top + plotH),
+            stroke: "#ffffff",
+            "stroke-width": "1.75",
+            opacity: "0.95",
+            "pointer-events": "none",
+            visibility: "hidden"
+          }));
           svg.appendChild(svgEl("circle", {
             id: cfg.cursorId,
-            r: "7",
-            fill: "none",
-            stroke: "#ffffff",
+            r: "6",
+            fill: "#f5f9ff",
+            stroke: "#1e4d8c",
             "stroke-width": "2",
             "pointer-events": "none",
             visibility: "hidden"
+          }));
+          svg.appendChild(svgEl("rect", {
+            x: "0",
+            y: "0",
+            width: String(width),
+            height: String(height),
+            fill: "transparent",
+            "pointer-events": "all"
           }));
 
           messageEl.hidden = true;
@@ -787,22 +1034,33 @@
           if (state.selected < 0 || state.selected >= points.length) {
             state.selected = points.length - 1;
           }
-          setReadout(state.selected, false);
+          setReadout(state.selected, state.cursorOn);
           updateSummary();
           fillTable();
+          showStatus();
         }
 
         function setReadout(index, showCursor) {
           var point = state.points[index];
           if (!point) return;
           state.selected = index;
+          state.cursorOn = !!showCursor;
           var digits = cfg.digits(state.points);
-          readoutEl.textContent = cfg.readout(point, money, digits);
+          var text = cfg.readout(point, money, digits);
+          readoutEl.textContent = showCursor ? text : ("Latest · " + text);
+          readoutEl.classList.toggle("is-live", !!showCursor);
           var cursor = document.getElementById(cfg.cursorId);
-          if (!cursor || !point.x) return;
-          cursor.setAttribute("cx", String(point.x));
-          cursor.setAttribute("cy", String(point.y));
-          cursor.setAttribute("visibility", showCursor ? "visible" : "hidden");
+          var guide = document.getElementById(cfg.guideId);
+          if (cursor && point.x != null) {
+            cursor.setAttribute("cx", String(point.x));
+            cursor.setAttribute("cy", String(point.y));
+            cursor.setAttribute("visibility", showCursor ? "visible" : "hidden");
+          }
+          if (guide && point.x != null) {
+            guide.setAttribute("x1", String(point.x));
+            guide.setAttribute("x2", String(point.x));
+            guide.setAttribute("visibility", showCursor ? "visible" : "hidden");
+          }
         }
 
         function svgPoint(evt) {
@@ -830,30 +1088,123 @@
           setReadout(best, true);
         }
 
-        svg.addEventListener("pointerdown", selectFromEvent);
-        svg.addEventListener("pointermove", function (evt) {
-          if (evt.pointerType === "mouse" || evt.buttons) selectFromEvent(evt);
-        });
-        svg.addEventListener("pointerleave", function () {
-          if (state.points.length) setReadout(state.points.length - 1, false);
-        });
+        function rememberSelection(points, keepCursor) {
+          var prev = keepCursor && state.points[state.selected] ? state.points[state.selected].t : null;
+          state.points = points;
+          state.error = "";
+          state.status = "";
+          if (prev != null) {
+            var matched = -1;
+            for (var i = 0; i < points.length; i++) {
+              if (points[i].t === prev) {
+                matched = i;
+                break;
+              }
+            }
+            if (matched < 0 && typeof prev === "number") {
+              var bestDist = Infinity;
+              for (var j = 0; j < points.length; j++) {
+                var dist = Math.abs(points[j].t - prev);
+                if (dist < bestDist) {
+                  bestDist = dist;
+                  matched = j;
+                }
+              }
+            }
+            state.selected = matched >= 0 ? matched : points.length - 1;
+          } else {
+            state.cursorOn = false;
+            state.selected = points.length - 1;
+          }
+          lastDrawKey = "";
+          render();
+        }
 
-        function loadHistory() {
-          return cfg.fetchHistory(fetchJson).then(function (points) {
+        function findRange(id) {
+          if (!cfg.ranges) return null;
+          for (var i = 0; i < cfg.ranges.length; i++) {
+            if (cfg.ranges[i].id === id) return cfg.ranges[i];
+          }
+          return null;
+        }
+
+        function loadHistory(attempt) {
+          var range = state.range;
+          var rangeId = range ? range.id : "fixed";
+          var days = range ? range.days : null;
+          var gen = ++state.gen;
+          setBusy(true);
+          var pending = days == null ? cfg.fetchHistory(fetchJson) : cfg.fetchHistory(fetchJson, days);
+          return pending.then(function (points) {
             if (!points || points.length < 2) throw new Error("short");
-            state.points = points;
-            state.error = "";
-            render();
-          }).catch(function () {
-            if (!state.points.length) {
-              state.error = cfg.errorText;
-              showMessage(state.error);
+            var prevCache = state.cache[rangeId];
+            if (!prevCache || !(prevCache.gen > gen)) {
+              state.cache[rangeId] = { points: points, fetchedAt: Date.now(), gen: gen };
+            }
+            if (gen !== state.gen) return;
+            if ((state.range ? state.range.id : "fixed") !== rangeId) return;
+            rememberSelection(points, state.cursorOn);
+            setBusy(false);
+          }).catch(function (err) {
+            if (gen !== state.gen) return;
+            if ((state.range ? state.range.id : "fixed") !== rangeId) return;
+            var fallback = (state.range && state.range.errorText) || cfg.errorText;
+            if ((attempt || 1) < 2 && !state.points.length && shouldRetry(err)) {
+              var retryGen = gen;
+              var loading = state.range && state.range.loading ? state.range.loading : "Loading prices…";
+              showMessage(loading.replace(/\u2026$/, "") + " — retrying…");
+              setTimeout(function () {
+                if (retryGen !== state.gen) return;
+                if ((state.range ? state.range.id : "fixed") !== rangeId) return;
+                loadHistory(2);
+              }, 12000);
+              return;
+            }
+            var message = explainFetchError(err, fallback);
+            if (state.points.length) {
+              state.status = message.replace(/\.\s*$/, "") + ". Still showing the last prices that loaded.";
+              showStatus();
+              updateSummary();
+            } else {
+              state.error = message;
+              state.status = "";
+              showMessage(message, true);
               updateSummary();
             }
+            setBusy(false);
           });
         }
 
+        function selectRange(id) {
+          var next = findRange(id);
+          if (!next || (state.range && state.range.id === id)) return;
+          state.range = next;
+          updateChrome();
+          var cached = state.cache[id];
+          var fresh = cached && (Date.now() - cached.fetchedAt < cfg.historyMs);
+          if (cached && fresh) {
+            rememberSelection(cached.points, false);
+            setBusy(false);
+            return;
+          }
+          if (cached) {
+            rememberSelection(cached.points, false);
+            loadHistory(1);
+            return;
+          }
+          state.points = [];
+          state.cursorOn = false;
+          state.selected = -1;
+          state.error = "";
+          state.status = "";
+          lastDrawKey = "";
+          showMessage(next.loading);
+          updateSummary();
+          loadHistory(1);
+        }
+
         function loadSpot() {
+          if (!cfg.fetchSpot) return;
           return cfg.fetchSpot(fetchJson).then(function (spot) {
             if (!spot || !Number.isFinite(spot.price) || spot.price <= 0) throw new Error("bad spot");
             state.spot = spot;
@@ -867,16 +1218,112 @@
           });
         }
 
-        loadHistory();
-        loadSpot();
-        function armRefresh() {
-          setInterval(loadHistory, cfg.historyMs);
+        svg.addEventListener("pointerdown", function (evt) {
+          if (evt.pointerType === "mouse") {
+            if (evt.button !== 0) return;
+            if (evt.cancelable) evt.preventDefault();
+            selectFromEvent(evt);
+            return;
+          }
+          gesture = {
+            id: evt.pointerId,
+            x: evt.clientX,
+            y: evt.clientY,
+            locked: false
+          };
+        });
+
+        svg.addEventListener("pointermove", function (evt) {
+          if (evt.pointerType === "mouse") {
+            selectFromEvent(evt);
+            return;
+          }
+          if (!gesture || evt.pointerId !== gesture.id) return;
+          var dx = Math.abs(evt.clientX - gesture.x);
+          var dy = Math.abs(evt.clientY - gesture.y);
+          if (!gesture.locked) {
+            if (dy > 10 && dy > dx + 2) {
+              gesture = null;
+              return;
+            }
+            if (dx < 8 || dx < dy) return;
+            gesture.locked = true;
+            try { svg.setPointerCapture(evt.pointerId); } catch (ignore) {}
+          }
+          if (evt.cancelable) evt.preventDefault();
+          selectFromEvent(evt);
+        }, { passive: false });
+
+        svg.addEventListener("pointerup", function (evt) {
+          if (evt.pointerType === "mouse") return;
+          if (!gesture || evt.pointerId !== gesture.id) return;
+          var dx = Math.abs(evt.clientX - gesture.x);
+          var dy = Math.abs(evt.clientY - gesture.y);
+          var tap = !gesture.locked && dx < 8 && dy < 8;
+          var locked = gesture.locked;
+          gesture = null;
+          if (tap || locked) selectFromEvent(evt);
+        });
+
+        svg.addEventListener("pointercancel", function (evt) {
+          if (gesture && evt.pointerId === gesture.id) gesture = null;
+        });
+
+        svg.addEventListener("pointerleave", function (evt) {
+          if (evt.pointerType && evt.pointerType !== "mouse") return;
+          if (!state.points.length) return;
+          state.cursorOn = false;
+          setReadout(state.points.length - 1, false);
+        });
+
+        if (cfg.ranges && cfg.ids.ranges) {
+          var rangeRoot = document.getElementById(cfg.ids.ranges);
+          if (rangeRoot) {
+            rangeRoot.addEventListener("click", function (evt) {
+              var btn = evt.target && evt.target.closest ? evt.target.closest("button") : null;
+              if (!btn || !rangeRoot.contains(btn)) return;
+              var id = btn.getAttribute("data-range");
+              if (!id) return;
+              if (state.range && id === state.range.id) {
+                if (!state.points.length && state.range.loading) showMessage(state.range.loading);
+                loadHistory(1);
+                return;
+              }
+              selectRange(id);
+            });
+          }
+        }
+
+        updateChrome();
+
+        if (cfg.coinId) {
+          spotBook.watch(cfg.coinId, cfg.maxRate || 1000, function (spot) {
+            state.spot = spot;
+            state.spotStatus = "ok";
+            render();
+          }, function () {
+            if (state.spotStatus !== "ok") {
+              state.spotStatus = "error";
+              updateSummary();
+            }
+          });
+          setTimeout(function () { loadHistory(1); }, cfg.historyDelay || 0);
+        } else {
+          loadHistory(1);
+          loadSpot();
           setInterval(loadSpot, cfg.spotMs);
         }
-        if (cfg.phaseMs) setTimeout(armRefresh, cfg.phaseMs);
-        else armRefresh();
+
+        setTimeout(function () {
+          setInterval(function () { loadHistory(1); }, cfg.historyMs);
+        }, cfg.phaseMs || 0);
+
         document.addEventListener("visibilitychange", function () {
-          if (document.visibilityState === "visible") loadSpot();
+          if (document.visibilityState !== "visible") return;
+          if (!cfg.coinId) loadSpot();
+          var rangeId = state.range ? state.range.id : "fixed";
+          var cached = state.cache[rangeId];
+          if (!cached || Date.now() - cached.fetchedAt > cfg.historyMs) loadHistory(1);
         });
 
         if (window.ResizeObserver) {
@@ -918,16 +1365,148 @@
         return indexes;
       }
 
+      function spacedDayLabels(points, plotW) {
+        var days = dayStarts(points);
+        var maxLabels = Math.max(2, Math.floor((plotW || 220) / 56));
+        if (days.length <= maxLabels) return days;
+        var out = [];
+        var seen = {};
+        var last = days.length - 1;
+        for (var i = 0; i < maxLabels; i++) {
+          var idx = Math.round((i * last) / (maxLabels - 1));
+          var dayIndex = days[idx];
+          if (seen[dayIndex]) continue;
+          seen[dayIndex] = true;
+          out.push(dayIndex);
+        }
+        return out;
+      }
+
       function silverDigits() {
         return 3;
       }
 
-      function tfuelDigits() {
+      function smallCoinDigits() {
         return 5;
       }
 
-      function thetaDigits() {
-        return 5;
+      function btcDigits() {
+        return 2;
+      }
+
+      function parseCoinSeries(data, days, maxRate) {
+        var rows = data && data.prices;
+        if (!Array.isArray(rows)) throw new Error("Unexpected price history");
+        var cutoff = Date.now() - (days + 0.5) * 24 * 60 * 60 * 1000;
+        var byTime = {};
+        rows.forEach(function (row) {
+          if (!row || row.length < 2) return;
+          var t = Number(row[0]);
+          var rate = Number(row[1]);
+          if (!Number.isFinite(t) || !Number.isFinite(rate) || rate <= 0 || rate > maxRate) return;
+          if (t < cutoff) return;
+          byTime[t] = rate;
+        });
+        return Object.keys(byTime).map(Number).sort(function (a, b) { return a - b; }).map(function (t) {
+          return {
+            t: t,
+            date: new Date(t).toISOString().slice(0, 10),
+            rate: byTime[t]
+          };
+        });
+      }
+
+      function coinNote(body, href) {
+        return body +
+          " Hover, tap, or drag across the chart to read a point." +
+          " The spot price is a near-realtime indicative quote from " +
+          '<a href="' + href + '" target="_blank" rel="noopener noreferrer">CoinGecko</a>,' +
+          " not tick-by-tick.";
+      }
+
+      function mountCoin(opts) {
+        function blurb(span, axisPhrase) {
+          return opts.intro + " in Canadian dollars (CAD), about the last " + span + ". " +
+            (opts.extra ? opts.extra + " " : "") +
+            "The line is hourly and the axis is scaled to " + axisPhrase + ".";
+        }
+        var ranges = [
+          {
+            id: "7",
+            days: 7,
+            heading: opts.ticker + " — weekly",
+            loading: "Loading the last 7 days…",
+            errorText: "7-day " + opts.ticker + " prices could not be loaded from CoinGecko. Try 1 month, or refresh the page.",
+            ariaSpan: "about the last 7 days",
+            caption: opts.intro + " daily prices in CAD, last 7 days",
+            noteHtml: coinNote(blurb("7 days", "this week\u2019s range"), opts.href)
+          },
+          {
+            id: "30",
+            days: 30,
+            heading: opts.ticker + " — 1 month",
+            loading: "Loading the last 30 days…",
+            errorText: "1-month " + opts.ticker + " prices could not be loaded from CoinGecko. Try 7 days, or refresh the page.",
+            ariaSpan: "about the last 30 days",
+            caption: opts.intro + " daily prices in CAD, last 30 days",
+            noteHtml: coinNote(blurb("30 days", "this month\u2019s range"), opts.href)
+          }
+        ];
+        mountChart({
+          ids: {
+            spot: opts.prefix + "-spot",
+            meta: opts.prefix + "-meta",
+            message: opts.prefix + "-chart-message",
+            readout: opts.prefix + "-readout",
+            wrap: opts.prefix + "-chart-wrap",
+            svg: opts.prefix + "-chart",
+            table: opts.prefix + "-table-body",
+            heading: opts.prefix + "-heading",
+            note: opts.prefix + "-note",
+            ranges: opts.prefix + "-ranges",
+            status: opts.prefix + "-status",
+            caption: opts.prefix + "-caption"
+          },
+          gradientId: opts.prefix + "-fill",
+          cursorId: opts.prefix + "-cursor",
+          guideId: opts.prefix + "-guide",
+          axisTitle: "CAD",
+          unit: "/ " + opts.ticker,
+          fallbackUnit: "latest hour",
+          showDots: false,
+          shortLabelBelow: 42,
+          labelIndexes: spacedDayLabels,
+          historyMs: HISTORY_MS,
+          historyDelay: opts.historyDelay || 0,
+          phaseMs: opts.phaseMs || 0,
+          digits: opts.digits,
+          coinId: opts.coinId,
+          maxRate: opts.maxRate,
+          errorText: "Prices for " + opts.ticker + " could not be loaded from CoinGecko. Refresh the page to try again.",
+          ranges: ranges,
+          aria: function (points, fmt, digits, range) {
+            return opts.intro + " price chart in CAD, " +
+              (range ? range.ariaSpan : "about the last 7 days") + ", " +
+              formatDay(points[0].date, false) + " to " + formatDay(points[points.length - 1].date, false) +
+              ", latest " + fmt(points[points.length - 1].rate, digits) + ".";
+          },
+          readout: function (point, fmt, digits) {
+            return formatStamp(point.t) + " · " + fmt(point.rate, digits);
+          },
+          tableRows: function (points) {
+            var lastByDay = {};
+            points.forEach(function (point) { lastByDay[point.date] = point; });
+            return Object.keys(lastByDay).sort().map(function (date) { return lastByDay[date]; });
+          },
+          tableWhen: function (point) { return formatStamp(point.t); },
+          fetchHistory: function (_getJson, days) {
+            var url = "https://api.coingecko.com/api/v3/coins/" + opts.coinId +
+              "/market_chart?vs_currency=cad&days=" + days;
+            return gecko.get(url, 15000).then(function (data) {
+              return parseCoinSeries(data, days, opts.maxRate);
+            });
+          }
+        });
       }
 
       mountChart({
@@ -938,17 +1517,19 @@
           readout: "silver-readout",
           wrap: "silver-chart-wrap",
           svg: "silver-chart",
-          table: "silver-table-body"
+          table: "silver-table-body",
+          status: "silver-status"
         },
         gradientId: "silver-fill",
         cursorId: "silver-cursor",
+        guideId: "silver-guide",
         axisTitle: "CAD/oz",
         unit: "/ oz spot",
         fallbackUnit: "latest daily",
         showDots: true,
         padFloor: 0.05,
         labelIndexes: everyPoint,
-        historyMs: 15 * 60 * 1000,
+        historyMs: HISTORY_MS,
         spotMs: 60 * 1000,
         digits: silverDigits,
         errorText: "Weekly silver prices could not be loaded. Refresh the page to try again.",
@@ -1009,150 +1590,44 @@
         }
       });
 
-      mountChart({
-        ids: {
-          spot: "tfuel-spot",
-          meta: "tfuel-meta",
-          message: "tfuel-chart-message",
-          readout: "tfuel-readout",
-          wrap: "tfuel-chart-wrap",
-          svg: "tfuel-chart",
-          table: "tfuel-table-body"
-        },
-        gradientId: "tfuel-fill",
-        cursorId: "tfuel-cursor",
-        axisTitle: "CAD",
-        unit: "/ TFUEL",
-        fallbackUnit: "latest hour",
-        showDots: false,
-        labelIndexes: dayStarts,
-        historyMs: 15 * 60 * 1000,
-        spotMs: 60 * 1000,
-        digits: tfuelDigits,
-        errorText: "Weekly TFUEL prices could not be loaded. Refresh the page to try again.",
-        aria: function (points, fmt, digits) {
-          return "Theta Fuel (TFUEL) price chart in CAD, " +
-            formatDay(points[0].date, false) + " to " + formatDay(points[points.length - 1].date, false) +
-            ", latest " + fmt(points[points.length - 1].rate, digits) + ".";
-        },
-        readout: function (point, fmt, digits) {
-          return formatStamp(point.t) + " · " + fmt(point.rate, digits);
-        },
-        tableRows: function (points) {
-          var lastByDay = {};
-          points.forEach(function (point) { lastByDay[point.date] = point; });
-          return Object.keys(lastByDay).sort().map(function (date) { return lastByDay[date]; });
-        },
-        tableWhen: function (point) { return formatStamp(point.t); },
-        fetchHistory: function (getJson) {
-          var url = "https://api.coingecko.com/api/v3/coins/theta-fuel/market_chart?vs_currency=cad&days=7";
-          return getJson(url, 12000).then(function (data) {
-            var rows = data && data.prices;
-            if (!Array.isArray(rows)) throw new Error("Unexpected TFUEL history");
-            var cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-            var byTime = {};
-            rows.forEach(function (row) {
-              if (!row || row.length < 2) return;
-              var t = Number(row[0]);
-              var rate = Number(row[1]);
-              if (!Number.isFinite(t) || !Number.isFinite(rate) || rate <= 0 || rate > 1000) return;
-              if (t < cutoff) return;
-              byTime[t] = rate;
-            });
-            return Object.keys(byTime).map(Number).sort(function (a, b) { return a - b; }).map(function (t) {
-              return {
-                t: t,
-                date: new Date(t).toISOString().slice(0, 10),
-                rate: byTime[t]
-              };
-            });
-          });
-        },
-        fetchSpot: function (getJson) {
-          var url = "https://api.coingecko.com/api/v3/simple/price?ids=theta-fuel&vs_currencies=cad&include_last_updated_at=true";
-          return getJson(url, 8000).then(function (data) {
-            var row = data && data["theta-fuel"];
-            var price = Number(row && row.cad);
-            if (!Number.isFinite(price) || price <= 0 || price > 1000) throw new Error("Bad TFUEL spot");
-            var updatedAt = "";
-            if (row.last_updated_at) updatedAt = new Date(row.last_updated_at * 1000).toISOString();
-            return { price: price, updatedAt: updatedAt };
-          });
-        }
+      mountCoin({
+        prefix: "tfuel",
+        ticker: "TFUEL",
+        intro: "Theta Fuel (TFUEL)",
+        coinId: "theta-fuel",
+        href: "https://www.coingecko.com/en/coins/theta-fuel",
+        maxRate: 10000,
+        digits: smallCoinDigits,
+        phaseMs: 0,
+        historyDelay: 0
       });
 
-      mountChart({
-        ids: {
-          spot: "theta-spot",
-          meta: "theta-meta",
-          message: "theta-chart-message",
-          readout: "theta-readout",
-          wrap: "theta-chart-wrap",
-          svg: "theta-chart",
-          table: "theta-table-body"
-        },
-        gradientId: "theta-fill",
-        cursorId: "theta-cursor",
-        axisTitle: "CAD",
-        unit: "/ THETA",
-        fallbackUnit: "latest hour",
-        showDots: false,
-        labelIndexes: dayStarts,
-        historyMs: 15 * 60 * 1000,
-        spotMs: 60 * 1000,
-        phaseMs: 30 * 1000,
-        digits: thetaDigits,
-        errorText: "Weekly THETA prices could not be loaded. Refresh the page to try again.",
-        aria: function (points, fmt, digits) {
-          return "Theta Network (THETA) price chart in CAD, " +
-            formatDay(points[0].date, false) + " to " + formatDay(points[points.length - 1].date, false) +
-            ", latest " + fmt(points[points.length - 1].rate, digits) + ".";
-        },
-        readout: function (point, fmt, digits) {
-          return formatStamp(point.t) + " · " + fmt(point.rate, digits);
-        },
-        tableRows: function (points) {
-          var lastByDay = {};
-          points.forEach(function (point) { lastByDay[point.date] = point; });
-          return Object.keys(lastByDay).sort().map(function (date) { return lastByDay[date]; });
-        },
-        tableWhen: function (point) { return formatStamp(point.t); },
-        fetchHistory: function (getJson) {
-          var url = "https://api.coingecko.com/api/v3/coins/theta-token/market_chart?vs_currency=cad&days=7";
-          return getJson(url, 12000).then(function (data) {
-            var rows = data && data.prices;
-            if (!Array.isArray(rows)) throw new Error("Unexpected THETA history");
-            var cutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
-            var byTime = {};
-            rows.forEach(function (row) {
-              if (!row || row.length < 2) return;
-              var t = Number(row[0]);
-              var rate = Number(row[1]);
-              if (!Number.isFinite(t) || !Number.isFinite(rate) || rate <= 0 || rate > 1000) return;
-              if (t < cutoff) return;
-              byTime[t] = rate;
-            });
-            return Object.keys(byTime).map(Number).sort(function (a, b) { return a - b; }).map(function (t) {
-              return {
-                t: t,
-                date: new Date(t).toISOString().slice(0, 10),
-                rate: byTime[t]
-              };
-            });
-          });
-        },
-        fetchSpot: function (getJson) {
-          var url = "https://api.coingecko.com/api/v3/simple/price?ids=theta-token&vs_currencies=cad&include_last_updated_at=true";
-          return getJson(url, 8000).then(function (data) {
-            var row = data && data["theta-token"];
-            var price = Number(row && row.cad);
-            if (!Number.isFinite(price) || price <= 0 || price > 1000) throw new Error("Bad THETA spot");
-            var updatedAt = "";
-            if (row.last_updated_at) updatedAt = new Date(row.last_updated_at * 1000).toISOString();
-            return { price: price, updatedAt: updatedAt };
-          });
-        }
+      mountCoin({
+        prefix: "theta",
+        ticker: "THETA",
+        intro: "Theta Network (THETA)",
+        extra: "THETA is the network token; Theta Fuel (TFUEL) is the chart above.",
+        coinId: "theta-token",
+        href: "https://www.coingecko.com/en/coins/theta-network",
+        maxRate: 100000,
+        digits: smallCoinDigits,
+        phaseMs: 25000,
+        historyDelay: 0
       });
+
+      mountCoin({
+        prefix: "btc",
+        ticker: "BTC",
+        intro: "Bitcoin (BTC)",
+        coinId: "bitcoin",
+        href: "https://www.coingecko.com/en/coins/bitcoin",
+        maxRate: 100000000,
+        digits: btcDigits,
+        phaseMs: 50000,
+        historyDelay: 0
+      });
+
+      spotBook.start();
     })();
   </script>
 </body>
