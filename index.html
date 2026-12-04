@@ -643,7 +643,7 @@
       <div class="planes-flags" id="planes-flags" hidden></div>
       <div class="planes-map-wrap" id="planes-map-wrap" hidden></div>
       <ul class="planes-list" id="planes-list"></ul>
-      <p class="planes-source">Live ADS-B from <a href="https://adsb.fi/" target="_blank" rel="noopener noreferrer">adsb.fi</a>. Airborne aircraft within 20 km of Okotoks. Not every plane broadcasts.</p>
+      <p class="planes-source">Live ADS-B from <a href="https://adsb.fi/" target="_blank" rel="noopener noreferrer">adsb.fi</a>. Airborne aircraft within 35 km of Okotoks. Not every plane broadcasts.</p>
     </div>
   </div>
   <script>
@@ -2131,8 +2131,9 @@
   <script>
     (function () {
       var HOME = { lat: 50.725, lon: -113.975 };
-      var RADIUS_KM = 20;
-      var QUERY_NM = 13;
+      var RADIUS_KM = 35;
+      // 35 km is about 19 nm. Query a bit wider, then keep aircraft by haversine.
+      var QUERY_NM = 22;
       var SVG_NS = "http://www.w3.org/2000/svg";
       // adsb.lol, airplanes.live, adsb.fi, and OpenSky do not let a github.io
       // page read them directly (no CORS header, a 403, or an origin lock).
@@ -2381,20 +2382,20 @@
           viewBox: "0 0 360 250",
           role: "img",
           "aria-label": rows.length
-            ? rows.length + " aircraft within 20 kilometres of Okotoks"
-            : "Map of 20 kilometres around Okotoks, with no airborne aircraft marked"
+            ? rows.length + " aircraft within 35 kilometres of Okotoks"
+            : "Map of 35 kilometres around Okotoks, with no airborne aircraft marked"
         });
         svg.appendChild(svgEl("rect", { x: "0", y: "0", width: "360", height: "250", fill: "#07182e" }));
         var cx = 168;
         var cy = 118;
         var ring = 78;
-        [5, 10, 15, 20].forEach(function (km) {
-          var r = ring * km / 20;
+        [10, 20, 35].forEach(function (km) {
+          var r = ring * km / RADIUS_KM;
           svg.appendChild(svgEl("circle", {
             cx: String(cx), cy: String(cy), r: String(r),
-            fill: "none", stroke: "rgba(214,235,255,0.35)", "stroke-width": km === 20 ? "1.6" : "1"
+            fill: "none", stroke: "rgba(214,235,255,0.35)", "stroke-width": km === RADIUS_KM ? "1.6" : "1"
           }));
-          var label = km === 20 ? "20 km" : String(km);
+          var label = km === RADIUS_KM ? km + " km" : String(km);
           svg.appendChild(svgEl("text", {
             x: String(cx + 8),
             y: String(cy - r - 4),
@@ -2410,8 +2411,8 @@
         rows.forEach(function (plane) {
           var kmN = (plane.lat - HOME.lat) * 110.574;
           var kmE = (plane.lon - HOME.lon) * 111.320 * Math.cos(HOME.lat * Math.PI / 180);
-          var x = cx + (kmE / 20) * ring;
-          var y = cy - (kmN / 20) * ring;
+          var x = cx + (kmE / RADIUS_KM) * ring;
+          var y = cy - (kmN / RADIUS_KM) * ring;
           var track = Number.isFinite(plane.track) ? plane.track : 0;
           var g = svgEl("g", { transform: "translate(" + x.toFixed(1) + " " + y.toFixed(1) + ") rotate(" + track.toFixed(1) + ")" });
           var color = plane.mil ? "#ffe8a3" : (plane.heli ? "#9fd0ff" : "#f5f9ff");
@@ -2448,7 +2449,7 @@
           flagsEl.hidden = true;
           flagsEl.textContent = "";
           listEl.textContent = "";
-          setStatus("No planes in the air within 20 km right now.", false);
+          setStatus("No planes in the air within 35 km right now.", false);
           drawMap(rows);
           return;
         }
