@@ -477,9 +477,11 @@
       </div>
       <p class="price-note" id="silver-note">
         CAD per troy ounce, about the last 7 days. Daily points are delayed reference rates from
-        <a href="https://frankfurter.dev/currencies/xag/" target="_blank" rel="noopener noreferrer">Frankfurter</a>
-        (silver quoted in CAD);
-        the axis is scaled to this week’s range. The spot price is the latest Frankfurter silver-to-CAD reference rate and shows the date of that rate, not a tick-by-tick quote.
+        <a href="https://frankfurter.dev/currencies/xag/" target="_blank" rel="noopener noreferrer">Frankfurter</a>;
+        the axis is scaled to this week’s range. The live spot is the silver quote from
+        <a href="https://gold-api.com/" target="_blank" rel="noopener noreferrer">gold-api.com</a>,
+        converted to CAD with the Frankfurter USD-to-CAD rate.
+        If that quote is unavailable, the spot shows Frankfurter’s daily silver-to-CAD reference and the date of that rate.
         Hover, tap, or drag across the chart to read a point.
       </p>
       <div class="sr-only">
@@ -1283,7 +1285,8 @@
             spotEl.appendChild(document.createTextNode(formatValue(state.spot.price, digits) + " "));
             var unit = document.createElement("span");
             unit.className = "unit";
-            unit.textContent = cfg.unit + (state.spotStale ? " · stale" : "");
+            var unitText = cfg.spotUnit ? cfg.spotUnit(state.spot) : cfg.unit;
+            unit.textContent = unitText + (state.spotStale ? " · stale" : "");
             spotEl.appendChild(unit);
           } else if (state.spotStatus === "loading") {
             spotEl.textContent = cfg.loadingLabel || "Loading spot price…";
@@ -2001,7 +2004,10 @@
             loadHistory(1);
             if (!cfg.fetchSpot) return;
             loadSpot();
-            setInterval(loadSpot, cfg.spotMs);
+            setInterval(function () {
+              if (cfg.spotWhileVisible && document.visibilityState === "hidden") return;
+              loadSpot();
+            }, cfg.spotMs);
           };
           if (cfg.historyDelay) setTimeout(startFeeds, cfg.historyDelay);
           else startFeeds();
@@ -2255,21 +2261,31 @@
         });
       }
 
-      // Drop the pre-Frankfurter spot entry. That feed stopped resolving, and
-      // keeping it made a frozen CAD price look current.
+      // Drop spot entries from earlier feeds. A cached daily XAG/CAD rate, or the
+      // pre-Frankfurter price, would otherwise show up as the current quote.
       (function () {
         var stored = readStore();
-        if (!stored.spots || !stored.spots.silver) return;
+        var spots = stored.spots;
+        if (!spots || (!spots.silver && !spots["silver:xag-cad"])) return;
         writeStore(function (data) {
-          if (data.spots) delete data.spots.silver;
+          if (!data.spots) return;
+          delete data.spots.silver;
+          delete data.spots["silver:xag-cad"];
         });
       })();
+
+      function silverDayStamp(value) {
+        return /^\d{4}-\d{2}-\d{2}$/.test(String(value || ""));
+      }
 
       function silverNote(span, axisPhrase) {
         return "CAD per troy ounce, about the last " + span + ". Daily points are delayed reference rates from " +
           '<a href="https://frankfurter.dev/currencies/xag/" target="_blank" rel="noopener noreferrer">Frankfurter</a>' +
-          " (silver quoted in CAD); the axis is scaled to " + axisPhrase + ". " +
-          "The spot price is the latest Frankfurter silver-to-CAD reference rate and shows the date of that rate, not a tick-by-tick quote. " +
+          "; the axis is scaled to " + axisPhrase + ". " +
+          "The live spot is the silver quote from " +
+          '<a href="https://gold-api.com/" target="_blank" rel="noopener noreferrer">gold-api.com</a>' +
+          ", converted to CAD with the Frankfurter USD-to-CAD rate. " +
+          "If that quote is unavailable, the spot shows Frankfurter\u2019s daily silver-to-CAD reference and the date of that rate. " +
           "Hover, tap, or drag across the chart to read a point.";
       }
 
@@ -2329,7 +2345,7 @@
           placeholder: "silver-placeholder"
         },
         timingId: "silver",
-        spotStorageKey: "silver:xag-cad",
+        spotStorageKey: "silver:xag-live-cad",
         markCachedSpot: true,
         seriesKey: function (range) {
           var days = range && range.days ? range.days : 7;
@@ -2349,13 +2365,17 @@
         },
         historyMs: HISTORY_MS,
         spotMs: 60 * 1000,
+        spotWhileVisible: true,
         prefetchMonth: true,
         digits: silverDigits,
         ranges: silverRanges,
+        spotUnit: function (spot) {
+          if (silverDayStamp(spot && spot.updatedAt)) return "/ oz daily reference";
+          return "/ oz spot";
+        },
         formatClock: function (iso) {
-          var text = String(iso || "");
-          if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return formatDay(text, false);
-          return formatClock(text);
+          if (silverDayStamp(iso)) return "the daily reference, " + formatDay(iso, false);
+          return formatEdmonton(iso);
         },
         clockPrefix: "as of ",
         errorText: "Silver prices could not be loaded from Frankfurter. Refresh the page to try again.",
@@ -2388,12 +2408,45 @@
           return getJson(url, 12000).then(parseSilverRows);
         },
         fetchSpot: function (getJson) {
-          var url = "https://api.frankfurter.dev/v2/rates?base=xag&quotes=cad";
-          return getJson(url, 8000).then(function (rows) {
-            var points = parseSilverRows(rows);
-            if (!points.length) throw new Error("Bad silver spot");
-            var latest = points[points.length - 1];
-            return { price: latest.rate, updatedAt: latest.date };
+          function dailyReference() {
+            return getJson("https://api.frankfurter.dev/v2/rates?base=xag&quotes=cad", 8000).then(function (rows) {
+              var points = parseSilverRows(rows);
+              if (!points.length) throw new Error("Bad silver spot");
+              var latest = points[points.length - 1];
+              return { price: latest.rate, updatedAt: latest.date };
+            });
+          }
+
+          return getJson("https://api.gold-api.com/price/XAG", 8000).then(function (quote) {
+            if (!quote || quote.error) throw new Error(quote && quote.error ? String(quote.error) : "Bad silver quote");
+            var usd = Number(quote.price);
+            if (String(quote.symbol || "").toUpperCase() !== "XAG") throw new Error("Bad silver quote");
+            if (String(quote.currency || "").toUpperCase() !== "USD") throw new Error("Bad silver quote");
+            if (!Number.isFinite(usd) || usd <= 0 || usd > 10000) throw new Error("Bad silver quote");
+            if (!Number.isFinite(Date.parse(quote.updatedAt))) throw new Error("Bad silver quote");
+            return getJson("https://api.frankfurter.dev/v2/rates?base=usd&quotes=cad", 8000).then(function (rows) {
+              var fx = 0;
+              var fxDate = "";
+              if (Array.isArray(rows)) {
+                rows.forEach(function (row) {
+                  var rate = Number(row && row.rate);
+                  if (!row || typeof row.date !== "string") return;
+                  if (String(row.base || "").toUpperCase() !== "USD") return;
+                  if (String(row.quote || "").toUpperCase() !== "CAD") return;
+                  if (!Number.isFinite(rate) || rate <= 0 || rate > 10) return;
+                  if (!fxDate || row.date > fxDate) {
+                    fxDate = row.date;
+                    fx = rate;
+                  }
+                });
+              }
+              if (!fx) throw new Error("Bad USD/CAD rate");
+              var cad = usd * fx;
+              if (!Number.isFinite(cad) || cad <= 0 || cad > 100000) throw new Error("Bad silver spot");
+              return { price: cad, updatedAt: quote.updatedAt };
+            });
+          }).catch(function () {
+            return dailyReference();
           });
         }
       });
