@@ -380,6 +380,21 @@
     .site-links a:focus-visible {
       color: #ffffff;
     }
+    .markets {
+      margin: 0.35rem 0 0.35rem;
+      text-align: center;
+    }
+    .markets > h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      color: var(--pale);
+    }
+    .markets-sub {
+      margin: 0.35rem 0 1rem;
+      font-size: 0.9rem;
+    }
     .playlist {
       margin: 0 0 1.5rem;
       text-align: center;
@@ -574,6 +589,72 @@
       </table>
       </div>
     </section>
+    <section class="markets" id="markets" aria-labelledby="markets-heading">
+      <h2 id="markets-heading">Markets</h2>
+      <p class="markets-sub">Dow Jones Industrial Average and Nasdaq Composite, in index points. The cash market is closed on weekends and holidays, so a 7-day chart is the trading sessions in that week, not seven daily prints.</p>
+      <section class="price-block" aria-labelledby="dow-heading">
+        <h2 id="dow-heading">Dow — 7 days</h2>
+        <p class="price-spot" id="dow-spot">Loading level…</p>
+        <p class="price-meta" id="dow-meta"></p>
+        <div class="chart-card" id="dow-chart-wrap">
+          <div class="range-toggle" id="dow-ranges" role="group" aria-label="Dow chart range">
+            <button type="button" class="range-btn is-active" data-range="7" aria-pressed="true">7 days</button>
+            <button type="button" class="range-btn" data-range="30" aria-pressed="false">1 month</button>
+          </div>
+          <p class="chart-message" id="dow-chart-message">Loading the last 7 days…</p>
+          <div class="chart-placeholder" id="dow-placeholder" aria-hidden="true"></div>
+          <svg id="dow-chart" class="price-chart is-hidden" role="img" aria-labelledby="dow-heading"></svg>
+          <p class="price-readout" id="dow-readout" hidden></p>
+          <p class="chart-status" id="dow-status" role="status" hidden></p>
+        </div>
+        <p class="price-note" id="dow-note">
+          Dow Jones Industrial Average (^DJI) in index points, not Canadian dollars.
+          The cash market is closed Saturday, Sunday, and on holidays, so this 7-day view is about five trading sessions.
+          Times are America/Edmonton.
+          Hover, tap, or drag across the chart to read a point.
+        </p>
+        <div class="sr-only">
+        <table id="dow-table">
+          <caption id="dow-caption">Dow Jones Industrial Average, last 7 days, in index points</caption>
+          <thead>
+            <tr><th scope="col">When</th><th scope="col">Points</th></tr>
+          </thead>
+          <tbody id="dow-table-body"></tbody>
+        </table>
+        </div>
+      </section>
+      <section class="price-block" aria-labelledby="nasdaq-heading">
+        <h2 id="nasdaq-heading">Nasdaq — 7 days</h2>
+        <p class="price-spot" id="nasdaq-spot">Loading level…</p>
+        <p class="price-meta" id="nasdaq-meta"></p>
+        <div class="chart-card" id="nasdaq-chart-wrap">
+          <div class="range-toggle" id="nasdaq-ranges" role="group" aria-label="Nasdaq chart range">
+            <button type="button" class="range-btn is-active" data-range="7" aria-pressed="true">7 days</button>
+            <button type="button" class="range-btn" data-range="30" aria-pressed="false">1 month</button>
+          </div>
+          <p class="chart-message" id="nasdaq-chart-message">Loading the last 7 days…</p>
+          <div class="chart-placeholder" id="nasdaq-placeholder" aria-hidden="true"></div>
+          <svg id="nasdaq-chart" class="price-chart is-hidden" role="img" aria-labelledby="nasdaq-heading"></svg>
+          <p class="price-readout" id="nasdaq-readout" hidden></p>
+          <p class="chart-status" id="nasdaq-status" role="status" hidden></p>
+        </div>
+        <p class="price-note" id="nasdaq-note">
+          Nasdaq Composite (^IXIC) in index points, not Canadian dollars.
+          The cash market is closed Saturday, Sunday, and on holidays, so this 7-day view is about five trading sessions.
+          Times are America/Edmonton.
+          Hover, tap, or drag across the chart to read a point.
+        </p>
+        <div class="sr-only">
+        <table id="nasdaq-table">
+          <caption id="nasdaq-caption">Nasdaq Composite, last 7 days, in index points</caption>
+          <thead>
+            <tr><th scope="col">When</th><th scope="col">Points</th></tr>
+          </thead>
+          <tbody id="nasdaq-table-body"></tbody>
+        </table>
+        </div>
+      </section>
+    </section>
     <section class="playlist" aria-labelledby="playlist-heading">
       <h2 id="playlist-heading">Playlist picks</h2>
       <p class="playlist-sub">From the '80s Hard Rock &amp; Hair Metal Mix</p>
@@ -676,6 +757,90 @@
       function signedPct(value) {
         var sign = value > 0 ? "+" : value < 0 ? "-" : "";
         return sign + Math.abs(value).toFixed(1) + "%";
+      }
+
+      function points(value, digits) {
+        return Number(value).toLocaleString("en-CA", {
+          minimumFractionDigits: digits,
+          maximumFractionDigits: digits
+        });
+      }
+
+      function signedPoints(value, digits) {
+        var sign = value > 0 ? "+" : value < 0 ? "-" : "";
+        return sign + points(Math.abs(value), digits);
+      }
+
+      function formatEdmonton(value) {
+        var dt = value instanceof Date ? value : new Date(value);
+        if (Number.isNaN(dt.getTime())) return "";
+        return new Intl.DateTimeFormat("en-CA", {
+          weekday: "short",
+          month: "short",
+          day: "numeric",
+          hour: "2-digit",
+          minute: "2-digit",
+          timeZone: "America/Edmonton",
+          hourCycle: "h23",
+          timeZoneName: "short"
+        }).format(dt);
+      }
+
+      function nyParts(ms) {
+        var parts = new Intl.DateTimeFormat("en-US", {
+          timeZone: "America/New_York",
+          weekday: "short",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23"
+        }).formatToParts(new Date(ms));
+        var map = {};
+        parts.forEach(function (part) {
+          if (part.type !== "literal") map[part.type] = part.value;
+        });
+        var hour = Number(map.hour);
+        if (hour === 24) hour = 0;
+        return {
+          ymd: map.year + "-" + map.month + "-" + map.day,
+          weekday: map.weekday,
+          minutes: hour * 60 + Number(map.minute)
+        };
+      }
+
+      function ymdAdd(ymd, days) {
+        var parts = String(ymd).split("-");
+        var dt = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2])));
+        dt.setUTCDate(dt.getUTCDate() + days);
+        return dt.toISOString().slice(0, 10);
+      }
+
+      function isWeekendYmd(ymd) {
+        var parts = String(ymd).split("-");
+        var day = new Date(Date.UTC(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]))).getUTCDay();
+        return day === 0 || day === 6;
+      }
+
+      function cashSessionPhrase(lastMs) {
+        var now = nyParts(Date.now());
+        var openClock = now.weekday !== "Sat" && now.weekday !== "Sun" &&
+          now.minutes >= 9 * 60 + 30 && now.minutes < 16 * 60;
+        if (!openClock) return "cash market closed";
+        if (Number.isFinite(lastMs) && nyParts(lastMs).ymd !== now.ymd) return "cash market closed";
+        return "cash market open";
+      }
+
+      function tradingDayCount(series) {
+        var seen = {};
+        var count = 0;
+        (series || []).forEach(function (point) {
+          if (!point || !point.date || seen[point.date]) return;
+          seen[point.date] = true;
+          count += 1;
+        });
+        return count;
       }
 
       function formatDay(iso, withWeekday) {
@@ -803,7 +968,9 @@
       function saveSeries(key, points) {
         if (!key || !points || points.length < 2) return;
         var slim = points.map(function (point) {
-          return { t: point.t, date: point.date, rate: point.rate };
+          var row = { t: point.t, date: point.date, rate: point.rate };
+          if (point.daily) row.daily = 1;
+          return row;
         });
         writeStore(function (data) {
           data.series[key] = { points: slim, savedAt: Date.now() };
@@ -818,7 +985,7 @@
           var point = row.points[i];
           var rate = Number(point && point.rate);
           if (!point || !Number.isFinite(rate) || rate <= 0 || typeof point.date !== "string") return null;
-          points.push({ t: point.t, date: point.date, rate: rate });
+          points.push({ t: point.t, date: point.date, rate: rate, daily: point.daily ? true : false });
         }
         return { points: points, savedAt: row.savedAt };
       }
@@ -988,6 +1155,15 @@
         var placeholderEl = cfg.ids.placeholder ? document.getElementById(cfg.ids.placeholder) : null;
         if (!spotEl || !svg || !wrapEl || !messageEl || !readoutEl || !metaEl || !tableBody) return;
 
+        var formatValue = cfg.formatValue || money;
+        var formatChange = cfg.formatChange || signedMoney;
+        var formatWhen = cfg.formatClock || formatClock;
+        var clockPrefix = cfg.clockPrefix != null ? cfg.clockPrefix : "spot ";
+        var cacheNoun = cfg.cacheNoun || "spot";
+        var levelNoun = cfg.levelNoun || "Spot";
+        var seriesNoun = cfg.seriesNoun || "prices";
+        var levelLabel = cfg.levelLabel || "spot";
+
         var state = {
           points: [],
           spot: null,
@@ -1048,10 +1224,17 @@
           if (!range) return;
           var heading = document.getElementById(cfg.ids.heading);
           if (heading) heading.textContent = range.heading;
+          var copy = cfg.describe ? cfg.describe(range, state.points) : null;
           var note = document.getElementById(cfg.ids.note);
-          if (note && range.noteHtml) note.innerHTML = range.noteHtml;
+          if (note) {
+            if (copy && copy.noteHtml) note.innerHTML = copy.noteHtml;
+            else if (range.noteHtml) note.innerHTML = range.noteHtml;
+          }
           var caption = document.getElementById(cfg.ids.caption);
-          if (caption && range.caption) caption.textContent = range.caption;
+          if (caption) {
+            if (copy && copy.caption) caption.textContent = copy.caption;
+            else if (range.caption) caption.textContent = range.caption;
+          }
           var rangeRoot = document.getElementById(cfg.ids.ranges);
           if (!rangeRoot) return;
           var buttons = rangeRoot.querySelectorAll("button");
@@ -1067,17 +1250,17 @@
           var digits = cfg.digits(points);
           if (state.spotStatus === "ok" && state.spot && Number.isFinite(state.spot.price)) {
             spotEl.textContent = "";
-            spotEl.appendChild(document.createTextNode(money(state.spot.price, digits) + " "));
+            spotEl.appendChild(document.createTextNode(formatValue(state.spot.price, digits) + " "));
             var unit = document.createElement("span");
             unit.className = "unit";
             unit.textContent = cfg.unit;
             spotEl.appendChild(unit);
           } else if (state.spotStatus === "loading") {
-            spotEl.textContent = "Loading spot price…";
+            spotEl.textContent = cfg.loadingLabel || "Loading spot price…";
           } else if (points.length) {
-            spotEl.textContent = money(points[points.length - 1].rate, digits) + " " + cfg.fallbackUnit;
+            spotEl.textContent = formatValue(points[points.length - 1].rate, digits) + " " + cfg.fallbackUnit;
           } else {
-            spotEl.textContent = "Spot price unavailable";
+            spotEl.textContent = cfg.unavailableLabel || "Spot price unavailable";
           }
 
           if (points.length >= 2) {
@@ -1087,24 +1270,32 @@
             var pct = first.rate ? (change / first.rate) * 100 : 0;
             var bits = [
               formatDay(first.date, false) + " – " + formatDay(last.date, false),
-              signedMoney(change, digits) + " (" + signedPct(pct) + ")"
+              formatChange(change, digits) + " (" + signedPct(pct) + ")"
             ];
+            if (cfg.metaExtra) {
+              var extra = cfg.metaExtra(points, state);
+              if (extra) bits.splice(1, 0, extra);
+            }
             if (state.spot && state.spot.updatedAt) {
-              var clock = formatClock(state.spot.updatedAt);
-              if (clock) bits.push("spot " + clock);
+              var clock = formatWhen(state.spot.updatedAt);
+              if (clock) bits.push(clockPrefix + clock);
+            }
+            if (cfg.sessionText) {
+              var session = cfg.sessionText(state);
+              if (session) bits.push(session);
             }
             if (state.showingCache && state.cachedAt) {
               bits.push("cached " + ageText(state.cachedAt));
             } else if (state.spotFromCache && state.spotSavedAt) {
-              bits.push("spot cached " + ageText(state.spotSavedAt));
+              bits.push(cacheNoun + " cached " + ageText(state.spotSavedAt));
             }
             metaEl.textContent = bits.join(" · ");
           } else if (state.spot && state.spot.updatedAt) {
-            var spotBits = ["Spot updated " + formatClock(state.spot.updatedAt)];
+            var spotBits = [levelNoun + " updated " + formatWhen(state.spot.updatedAt)];
             if (state.spotFromCache && state.spotSavedAt) spotBits.push("cached " + ageText(state.spotSavedAt));
             metaEl.textContent = spotBits.join(" · ");
           } else if (state.spotFromCache && state.spotSavedAt) {
-            metaEl.textContent = "Spot cached " + ageText(state.spotSavedAt);
+            metaEl.textContent = levelNoun + " cached " + ageText(state.spotSavedAt);
           } else {
             metaEl.textContent = "";
           }
@@ -1119,7 +1310,7 @@
             var dateCell = document.createElement("td");
             var priceCell = document.createElement("td");
             dateCell.textContent = cfg.tableWhen(point);
-            priceCell.textContent = money(point.rate, digits);
+            priceCell.textContent = formatValue(point.rate, digits);
             row.appendChild(dateCell);
             row.appendChild(priceCell);
             tableBody.appendChild(row);
@@ -1168,8 +1359,12 @@
           var ySpan = yMax - yMin || 0.0001;
 
           var fontSize = width < 480 ? 11 : 12;
-          var sampleHigh = money(yMax, digits).replace(/^C\$/, "");
-          var sampleLow = money(yMin, digits).replace(/^C\$/, "");
+          var axisDigits = cfg.axisDigits ? cfg.axisDigits(points) : digits;
+          function axisText(value) {
+            return formatValue(value, axisDigits).replace(/^C\$/, "");
+          }
+          var sampleHigh = axisText(yMax);
+          var sampleLow = axisText(yMin);
           var chars = Math.max(sampleHigh.length, sampleLow.length, 4);
           var left = Math.ceil(chars * fontSize * 0.62) + 18;
           if (left > width * 0.46) left = Math.floor(width * 0.46);
@@ -1201,7 +1396,7 @@
           svg.setAttribute("viewBox", "0 0 " + width + " " + height);
           svg.setAttribute("width", String(width));
           svg.setAttribute("height", String(height));
-          svg.setAttribute("aria-label", cfg.aria(points, money, digits, state.range));
+          svg.setAttribute("aria-label", cfg.aria(points, formatValue, digits, state.range));
           svg.setAttribute("data-points", String(points.length));
           svg.setAttribute("data-range", state.range ? state.range.id : "fixed");
           svg.setAttribute("data-first", String(points[0].t));
@@ -1235,7 +1430,7 @@
               "font-size": String(fontSize),
               "font-family": "system-ui, sans-serif",
               "pointer-events": "none"
-            }, money(value, digits).replace(/^C\$/, "")));
+            }, axisText(value)));
           }
 
           svg.appendChild(svgEl("text", {
@@ -1291,7 +1486,7 @@
               "font-size": "11",
               "font-family": "system-ui, sans-serif",
               "pointer-events": "none"
-            }, "spot"));
+            }, levelLabel));
           }
 
           if (cfg.showDots) {
@@ -1391,6 +1586,7 @@
           updateSummary();
           fillTable();
           showStatus();
+          if (cfg.describe) updateChrome();
         }
 
         function setReadout(index, showCursor) {
@@ -1399,7 +1595,7 @@
           state.selected = index;
           state.cursorOn = !!showCursor;
           var digits = cfg.digits(state.points);
-          var text = cfg.readout(point, money, digits);
+          var text = cfg.readout(point, formatValue, digits);
           readoutEl.textContent = showCursor ? text : ("Latest · " + text);
           readoutEl.classList.toggle("is-live", !!showCursor);
           var cursor = document.getElementById(cfg.cursorId);
@@ -1511,6 +1707,16 @@
             if (cfg.seriesKey) saveSeries(cfg.seriesKey(range), points);
             if (gen !== state.gen) return;
             if ((state.range ? state.range.id : "fixed") !== rangeId) return;
+            if (cfg.levelFromPoints && state.spotStatus === "loading") {
+              var derived = cfg.levelFromPoints(points);
+              if (derived && Number.isFinite(derived.price) && derived.price > 0) {
+                state.spot = derived;
+                state.spotStatus = "ok";
+                state.spotFromCache = false;
+                state.spotSavedAt = 0;
+                if (cfg.spotStorageKey) saveSpot(cfg.spotStorageKey, derived);
+              }
+            }
             state.showingCache = false;
             state.cachedAt = 0;
             state.status = "";
@@ -1520,7 +1726,8 @@
             if (gen !== state.gen) return;
             if ((state.range ? state.range.id : "fixed") !== rangeId) return;
             var fallback = (state.range && state.range.errorText) || cfg.errorText;
-            if ((attempt || 1) < 2 && !state.points.length && shouldRetry(err)) {
+            var retry = cfg.shouldRetry ? cfg.shouldRetry(err) : shouldRetry(err);
+            if ((attempt || 1) < 2 && !state.points.length && retry) {
               var retryGen = gen;
               var loading = state.range && state.range.loading ? state.range.loading : "Loading prices…";
               showMessage(loading.replace(/\u2026$/, "") + " — retrying…");
@@ -1531,11 +1738,11 @@
               }, 12000);
               return;
             }
-            var message = explainFetchError(err, fallback);
+            var message = (cfg.explainError || explainFetchError)(err, fallback);
             if (state.points.length) {
               var cachedNote = state.showingCache && state.cachedAt
-                ? " Showing cached prices from " + ageText(state.cachedAt) + "."
-                : " Still showing the last prices that loaded.";
+                ? " Showing cached " + seriesNoun + " from " + ageText(state.cachedAt) + "."
+                : " Still showing the last " + seriesNoun + " that loaded.";
               state.status = message.replace(/\.\s*$/, ".") + cachedNote;
               showStatus();
               updateSummary();
@@ -1750,9 +1957,14 @@
           });
           setTimeout(function () { loadHistory(1); }, cfg.historyDelay || 0);
         } else {
-          loadHistory(1);
-          loadSpot();
-          setInterval(loadSpot, cfg.spotMs);
+          var startFeeds = function () {
+            loadHistory(1);
+            if (!cfg.fetchSpot) return;
+            loadSpot();
+            setInterval(loadSpot, cfg.spotMs);
+          };
+          if (cfg.historyDelay) setTimeout(startFeeds, cfg.historyDelay);
+          else startFeeds();
         }
 
         setTimeout(function () {
@@ -1789,7 +2001,7 @@
           });
         }
 
-        if (cfg.coinId && cfg.ranges && findRange("30")) {
+        if ((cfg.coinId || cfg.prefetchMonth) && cfg.ranges && findRange("30")) {
           registerMonthPrefetch(prefetchMonth);
         }
 
@@ -2123,6 +2335,371 @@
         digits: btcDigits,
         phaseMs: 50000,
         historyDelay: 0
+      });
+
+      // Index levels for the Markets section.
+      // Yahoo's chart API and Stooq both return data from a server, but neither
+      // sends Access-Control-Allow-Origin, so a page on github.io cannot read
+      // them. Nasdaq's history API has the same CORS gap and does not list the
+      // Dow. CNBC's public quote and chart JSON send Access-Control-Allow-Origin
+      // * and need no API key, so the browser can read them directly.
+      // The 5D chart is 5-minute bars; the page keeps the regular session
+      // (9:30 a.m. through 4:20 p.m. Eastern, which includes the closing print).
+      // The 1M chart is daily closes and currently covers about a year, so the
+      // page keeps the last 31 calendar days. Weekends and holidays have no prints.
+      var cnbcMemo = {};
+
+      function cnbcJson(url, timeoutMs) {
+        var hit = cnbcMemo[url];
+        if (hit && hit.data && Date.now() - hit.at < 8000) return Promise.resolve(hit.data);
+        if (hit && hit.flight) return hit.flight;
+        var flight = fetchJson(url, timeoutMs).then(function (data) {
+          cnbcMemo[url] = { at: Date.now(), data: data };
+          return data;
+        }, function (err) {
+          if (cnbcMemo[url] && cnbcMemo[url].flight === flight) delete cnbcMemo[url];
+          throw err;
+        });
+        cnbcMemo[url] = { flight: flight };
+        return flight;
+      }
+
+      function explainMarketError(err, fallback) {
+        if (err && err.name === "AbortError") {
+          return "The market data request timed out. Wait a moment, then select that range again.";
+        }
+        var msg = err && err.message ? String(err.message) : "";
+        if (msg === "HTTP 429") {
+          return "CNBC is rate-limiting requests right now (HTTP 429). Wait a moment, then select that range again.";
+        }
+        if (msg === "short" || msg === "Unexpected market history" || msg === "Unexpected quote") {
+          return fallback + " The feed answered, but it did not include a usable series.";
+        }
+        if (/^HTTP \d+$/.test(msg)) return fallback + " (" + msg + ")";
+        if (!msg || /Failed to fetch|NetworkError|Load failed|Network request failed/i.test(msg) || (err && err.name === "TypeError")) {
+          return fallback + " The browser could not read CNBC (the request failed before a status came back).";
+        }
+        return fallback;
+      }
+
+      function seriesGrain(series) {
+        if (!series || series.length < 2) return "";
+        var allDaily = true;
+        var gaps = [];
+        for (var i = 0; i < series.length; i++) {
+          if (!series[i].daily) allDaily = false;
+          if (i === 0) continue;
+          var gap = Number(series[i].t) - Number(series[i - 1].t);
+          if (gap > 0 && gap < 12 * 60 * 60 * 1000) gaps.push(gap);
+        }
+        if (allDaily) return "daily closes";
+        if (!gaps.length) return "daily closes";
+        gaps.sort(function (a, b) { return a - b; });
+        var minutes = gaps[Math.floor(gaps.length / 2)] / 60000;
+        if (minutes >= 4 && minutes <= 6.5) return "5-minute bars";
+        if (minutes >= 14 && minutes <= 16) return "15-minute bars";
+        if (minutes >= 45 && minutes <= 75) return "hourly bars";
+        return "intraday bars";
+      }
+
+      function parseCnbcQuote(data, symbol, bounds) {
+        var list = data && data.FormattedQuoteResult && data.FormattedQuoteResult.FormattedQuote;
+        var row = list && list[0];
+        if (!row || String(row.symbol) !== symbol) throw new Error("Unexpected quote");
+        if (row.code != null && Number(row.code) !== 0) throw new Error("Unexpected quote");
+        var price = Number(String(row.last == null ? "" : row.last).replace(/,/g, ""));
+        if (!Number.isFinite(price) || price < bounds.min || price > bounds.max) throw new Error("Unexpected quote");
+        var updatedAt = "";
+        if (row.last_time && !Number.isNaN(Date.parse(row.last_time))) {
+          updatedAt = new Date(row.last_time).toISOString();
+        }
+        return { price: price, updatedAt: updatedAt };
+      }
+
+      function parseCnbcBars(data, symbol, expectedName, mode, bounds) {
+        var block = data && data.barData;
+        var rows = block && block.priceBars;
+        // The 5-day feed echoes ".DJI" / ".IXIC". The daily feed returns an
+        // internal id instead, so the company name is the check that still holds.
+        var gotSymbol = block ? String(block.symbol || "") : "";
+        var gotName = block ? String(block.companyName || "") : "";
+        var identityOk = gotSymbol === symbol ||
+          (expectedName && gotName.toLowerCase() === String(expectedName).toLowerCase());
+        if (!block || !identityOk || !Array.isArray(rows)) {
+          throw new Error("Unexpected market history");
+        }
+        var today = nyParts(Date.now()).ymd;
+        var start = ymdAdd(today, mode === "30" ? -30 : -6);
+        var daily = [];
+        var intra = [];
+        var seenDaily = {};
+        var seenIntra = {};
+        rows.forEach(function (bar) {
+          var close = Number(bar && bar.close);
+          var ms = Number(bar && bar.tradeTimeinMills);
+          var raw = String(bar && bar.tradeTime || "");
+          if (!Number.isFinite(close) || close < bounds.min || close > bounds.max) return;
+          if (!Number.isFinite(ms) || raw.length < 8) return;
+          var ymd = raw.slice(0, 4) + "-" + raw.slice(4, 6) + "-" + raw.slice(6, 8);
+          if (ymd < start || ymd > today || isWeekendYmd(ymd)) return;
+          var clock = raw.length >= 12 ? raw.slice(8, 12) : "0000";
+          var isDaily = clock === "0000";
+          var point = { t: ms, date: ymd, rate: close, daily: isDaily };
+          if (isDaily) {
+            if (seenDaily[ms]) return;
+            seenDaily[ms] = true;
+            daily.push(point);
+            return;
+          }
+          var minutes = Number(clock.slice(0, 2)) * 60 + Number(clock.slice(2, 4));
+          if (minutes < 9 * 60 + 30 || minutes > 16 * 60 + 20) return;
+          if (seenIntra[ms]) return;
+          seenIntra[ms] = true;
+          intra.push(point);
+        });
+        function byTime(list) {
+          return list.sort(function (a, b) { return a.t - b.t; });
+        }
+        var points;
+        if (mode === "30") {
+          points = daily.length >= 2 ? byTime(daily) : byTime(intra).map(function (point) {
+            return { t: point.t, date: point.date, rate: point.rate, daily: true };
+          });
+          if (points !== daily && points.length) {
+            var lastByDay = {};
+            points.forEach(function (point) { lastByDay[point.date] = point; });
+            points = Object.keys(lastByDay).sort().map(function (date) { return lastByDay[date]; });
+          }
+          points.forEach(function (point) { point.daily = true; });
+        } else {
+          points = byTime(intra);
+        }
+        if (!points || points.length < 2) throw new Error("short");
+        return points;
+      }
+
+      function mountIndex(opts) {
+        var ranges = [
+          {
+            id: "7",
+            days: 7,
+            heading: opts.short + " — 7 days",
+            loading: "Loading the last 7 days…",
+            errorText: "The 7-day " + opts.short + " chart could not be loaded from CNBC. Try 1 month, or refresh the page."
+          },
+          {
+            id: "30",
+            days: 30,
+            heading: opts.short + " — 1 month",
+            loading: "Loading the last month…",
+            errorText: "The 1-month " + opts.short + " chart could not be loaded from CNBC. Try 7 days, or refresh the page."
+          }
+        ];
+        function quoteUrl() {
+          return "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=" +
+            encodeURIComponent(opts.symbol) +
+            "&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&events=1";
+        }
+        function chartUrl(mode) {
+          return "https://ts-api.cnbc.com/harmony/app/charts/" + (mode === "30" ? "1M" : "5D") +
+            ".json?symbol=" + encodeURIComponent(opts.symbol);
+        }
+        mountChart({
+          ids: {
+            spot: opts.prefix + "-spot",
+            meta: opts.prefix + "-meta",
+            message: opts.prefix + "-chart-message",
+            readout: opts.prefix + "-readout",
+            wrap: opts.prefix + "-chart-wrap",
+            svg: opts.prefix + "-chart",
+            table: opts.prefix + "-table-body",
+            heading: opts.prefix + "-heading",
+            note: opts.prefix + "-note",
+            ranges: opts.prefix + "-ranges",
+            status: opts.prefix + "-status",
+            caption: opts.prefix + "-caption",
+            placeholder: opts.prefix + "-placeholder"
+          },
+          timingId: opts.prefix,
+          spotStorageKey: "cnbc:" + opts.symbol,
+          seriesKey: function (range) {
+            return "cnbc:" + opts.symbol + ":" + (range && range.id ? range.id : "7");
+          },
+          gradientId: opts.prefix + "-fill",
+          cursorId: opts.prefix + "-cursor",
+          guideId: opts.prefix + "-guide",
+          axisTitle: "points",
+          unit: "points",
+          fallbackUnit: "points",
+          levelLabel: "last",
+          levelNoun: "Level",
+          cacheNoun: "level",
+          seriesNoun: "levels",
+          clockPrefix: "updated ",
+          loadingLabel: "Loading level…",
+          unavailableLabel: "Level unavailable",
+          showDots: false,
+          shortLabelBelow: 42,
+          labelIndexes: spacedDayLabels,
+          historyMs: HISTORY_MS,
+          spotMs: 60 * 1000,
+          historyDelay: opts.historyDelay || 0,
+          phaseMs: opts.phaseMs || 0,
+          prefetchMonth: true,
+          digits: function () { return 2; },
+          axisDigits: function () { return 0; },
+          formatValue: points,
+          formatChange: signedPoints,
+          formatClock: formatEdmonton,
+          errorText: opts.name + " could not be loaded from CNBC. Refresh the page to try again.",
+          explainError: explainMarketError,
+          shouldRetry: function (err) {
+            if (!err) return false;
+            if (err.name === "AbortError") return true;
+            var msg = String(err.message || "");
+            if (msg === "HTTP 429" || /^HTTP 4/.test(msg)) return false;
+            return /^HTTP 5/.test(msg);
+          },
+          ranges: ranges,
+          metaExtra: function (series) {
+            var count = tradingDayCount(series);
+            if (!count) return "";
+            return count + " trading day" + (count === 1 ? "" : "s");
+          },
+          sessionText: function (state) {
+            var iso = state.spot && state.spot.updatedAt;
+            var ms = iso ? Date.parse(iso) : NaN;
+            return cashSessionPhrase(Number.isFinite(ms) ? ms : NaN);
+          },
+          levelFromPoints: function (series) {
+            var last = series[series.length - 1];
+            if (!last) return null;
+            return {
+              price: last.rate,
+              updatedAt: last.daily ? "" : new Date(last.t).toISOString()
+            };
+          },
+          describe: function (range, series) {
+            var grain = "";
+            var sessions = 0;
+            var aligned = series && series.length >= 2;
+            if (aligned) {
+              grain = seriesGrain(series);
+              sessions = tradingDayCount(series);
+              if (range.id === "30" && grain !== "daily closes" && sessions < 8) aligned = false;
+              if (range.id === "7" && grain === "daily closes" && sessions > 10) aligned = false;
+            }
+            var countSentence = aligned
+              ? "This chart includes " + sessions + " trading day" + (sessions === 1 ? "" : "s") + "."
+              : "The cash market is closed Saturday, Sunday, and on holidays, so a 7-day view is about five trading sessions and a month is about twenty-one.";
+            var grainSentence;
+            if (!aligned) {
+              grainSentence = range.id === "30"
+                ? "The 1-month view is daily closes."
+                : "The 7-day view uses intraday bars from the regular session when the feed has them.";
+            } else if (range.id === "30" || grain === "daily closes") {
+              grainSentence = "Each point is a daily close. If the newest session is not in the daily history yet, its last regular-session print is added.";
+            } else {
+              grainSentence = "The line is " + grain + " from the regular session, 9:30 a.m. Eastern through the closing print. Overnight and weekend ticks are left out.";
+            }
+            var caption = (!aligned || range.id === "30" || grain === "daily closes")
+              ? opts.name + " daily closes, in index points"
+              : opts.name + ", last regular-session print of each trading day in the 7-day window, in index points. The chart is " + grain + ".";
+            if (!aligned && range.id !== "30") {
+              caption = opts.name + " over the last 7 calendar days, in index points";
+            }
+            return {
+              noteHtml: opts.name + " (" + opts.ticker + ") in index points. This is a USD-based index, not a Canadian-dollar price. " +
+                countSentence + " " + grainSentence +
+                " The level is the latest quote. Times are America/Edmonton." +
+                " Hover, tap, or drag across the chart to read a point." +
+                " Data from <a href=\"" + opts.href + "\" target=\"_blank\" rel=\"noopener noreferrer\">CNBC</a>.",
+              caption: caption
+            };
+          },
+          aria: function (series, fmt, digits, range) {
+            var count = tradingDayCount(series);
+            return opts.name + " chart in index points, " +
+              (range && range.id === "30" ? "about the last month" : "the last 7 calendar days") +
+              ", " + count + " trading day" + (count === 1 ? "" : "s") + ", " +
+              formatDay(series[0].date, false) + " to " + formatDay(series[series.length - 1].date, false) +
+              ", latest " + fmt(series[series.length - 1].rate, digits) + " points.";
+          },
+          readout: function (point, fmt, digits) {
+            var when = point.daily
+              ? formatDay(point.date, true) + " close"
+              : formatEdmonton(point.t);
+            return when + " · " + fmt(point.rate, digits) + " points";
+          },
+          tableRows: function (series) {
+            var lastByDay = {};
+            series.forEach(function (point) { lastByDay[point.date] = point; });
+            return Object.keys(lastByDay).sort().map(function (date) { return lastByDay[date]; });
+          },
+          tableWhen: function (point) {
+            if (point.daily) return formatDay(point.date, true) + " close";
+            return formatEdmonton(point.t);
+          },
+          fetchHistory: function (_getJson, days) {
+            var mode = days === 30 ? "30" : "7";
+            if (mode === "7") {
+              return cnbcJson(chartUrl("7"), 12000).then(function (data) {
+                return parseCnbcBars(data, opts.symbol, opts.name, "7", opts.bounds);
+              });
+            }
+            return Promise.all([
+              cnbcJson(chartUrl("30"), 12000),
+              cnbcJson(chartUrl("7"), 12000).catch(function () { return null; })
+            ]).then(function (results) {
+              var points = parseCnbcBars(results[0], opts.symbol, opts.name, "30", opts.bounds);
+              if (!results[1]) return points;
+              var intra = null;
+              try { intra = parseCnbcBars(results[1], opts.symbol, opts.name, "7", opts.bounds); }
+              catch (ignore) { intra = null; }
+              if (!intra || !intra.length || !points.length) return points;
+              var lastIntra = intra[intra.length - 1];
+              var lastDaily = points[points.length - 1];
+              if (lastIntra.date > lastDaily.date) {
+                points.push({
+                  t: lastIntra.t,
+                  date: lastIntra.date,
+                  rate: lastIntra.rate,
+                  daily: true
+                });
+              }
+              return points;
+            });
+          },
+          fetchSpot: function () {
+            return cnbcJson(quoteUrl(), 8000).then(function (data) {
+              return parseCnbcQuote(data, opts.symbol, opts.bounds);
+            });
+          }
+        });
+      }
+
+      mountIndex({
+        prefix: "dow",
+        symbol: ".DJI",
+        ticker: "^DJI",
+        short: "Dow",
+        name: "Dow Jones Industrial Average",
+        href: "https://www.cnbc.com/quotes/.DJI",
+        bounds: { min: 1000, max: 250000 },
+        historyDelay: 0,
+        phaseMs: 20000
+      });
+
+      mountIndex({
+        prefix: "nasdaq",
+        symbol: ".IXIC",
+        ticker: "^IXIC",
+        short: "Nasdaq",
+        name: "Nasdaq Composite",
+        href: "https://www.cnbc.com/quotes/.IXIC",
+        bounds: { min: 100, max: 100000 },
+        historyDelay: 700,
+        phaseMs: 45000
       });
 
       spotBook.start();
