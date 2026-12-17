@@ -230,6 +230,8 @@
       border-radius: 0.8rem;
       background: var(--pale);
       color: var(--bg);
+      text-decoration: none;
+      text-align: center;
       font: inherit;
       font-size: 1.05rem;
       font-weight: 700;
@@ -238,121 +240,11 @@
       touch-action: manipulation;
       -webkit-tap-highlight-color: rgba(214, 235, 255, 0.35);
     }
+    .planes-open:visited { color: var(--bg); }
     .planes-open:hover { background: #ffffff; }
     .planes-open:focus-visible {
       outline: 2px solid var(--white);
       outline-offset: 3px;
-    }
-    .planes-modal[hidden] { display: none !important; }
-    .planes-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      overflow-x: hidden;
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      overscroll-behavior: contain;
-      background: rgba(5, 12, 24, 0.72);
-      padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(0.85rem, env(safe-area-inset-bottom));
-    }
-    .planes-dialog {
-      width: min(72rem, 100%);
-      max-width: 100%;
-      min-width: 0;
-      margin: 0 auto;
-      text-align: left;
-      color: var(--white);
-      background: linear-gradient(165deg, #0b1f3a 0%, #1e4d8c 100%);
-      border: 1px solid rgba(214, 235, 255, 0.38);
-      border-radius: 1rem;
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
-      padding: 0.95rem 0.95rem 1rem;
-    }
-    .planes-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.6rem;
-    }
-    .planes-head h2 {
-      margin: 0;
-      font-size: 1.25rem;
-      line-height: 1.25;
-      color: var(--pale);
-    }
-    .planes-close {
-      appearance: none;
-      -webkit-appearance: none;
-      flex: 0 0 auto;
-      min-width: 44px;
-      min-height: 44px;
-      padding: 0 0.7rem;
-      border: 1px solid rgba(214, 235, 255, 0.5);
-      border-radius: 0.7rem;
-      background: rgba(11, 31, 58, 0.35);
-      color: var(--pale);
-      font: inherit;
-      font-size: 1.45rem;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: rgba(214, 235, 255, 0.35);
-    }
-    .planes-close:focus-visible {
-      outline: 2px solid var(--white);
-      outline-offset: 2px;
-    }
-    .planes-full {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      min-height: 48px;
-      margin: 0.75rem 0 0;
-      padding: 0.7rem 1rem;
-      border-radius: 0.8rem;
-      background: var(--pale);
-      color: var(--bg);
-      font-size: 1.05rem;
-      font-weight: 700;
-      letter-spacing: 0.01em;
-      line-height: 1.2;
-      text-align: center;
-      text-decoration: none;
-      touch-action: manipulation;
-      -webkit-tap-highlight-color: rgba(214, 235, 255, 0.35);
-    }
-    .planes-full:hover { background: #ffffff; }
-    .planes-full:focus-visible {
-      outline: 2px solid var(--white);
-      outline-offset: 3px;
-    }
-    .planes-globe {
-      display: block;
-      width: 100%;
-      max-width: 100%;
-      height: 80vh;
-      min-height: 16rem;
-      margin: 0.75rem 0 0;
-      border: 0;
-      border-radius: 0.75rem;
-      background: #07182e;
-    }
-    @supports (height: 80dvh) {
-      .planes-globe { height: 80dvh; }
-    }
-    .planes-source {
-      margin: 0.7rem 0 0;
-      color: var(--pale);
-      font-size: 0.78rem;
-      line-height: 1.4;
-      opacity: 0.85;
-    }
-    .planes-source a { color: var(--pale); }
-    @media (max-width: 540px) {
-      .planes-dialog { padding: 0.75rem 0.7rem 0.85rem; }
-      .planes-globe { border-radius: 0.6rem; }
     }
     .site-links a {
       color: var(--pale);
@@ -442,7 +334,7 @@
     <ul class="site-links">
       <li><a href="https://dhc-2.com/current_cover_page.htm" target="_blank" rel="noopener noreferrer">DHC-2.com — cover page</a></li>
     </ul>
-    <button type="button" class="planes-open" id="planes-open" aria-haspopup="dialog" aria-controls="planes-modal">Planes over Okotoks</button>
+    <a class="planes-open" href="https://globe.airplanes.live/?SiteLat=50.725&amp;SiteLon=-113.975&amp;centerReceiver&amp;zoom=9&amp;enableLabels&amp;extendedLabels=1&amp;rangeRings=1&amp;sortBy=distance" target="_blank" rel="noopener">Planes over Okotoks</a>
     <section class="price-block" aria-labelledby="silver-heading">
       <h2 id="silver-heading">Silver</h2>
       <p class="price-spot" id="silver-spot">Loading spot price…</p>
@@ -695,17 +587,6 @@
       </ul>
     </section>
   </main>
-  <div id="planes-modal" class="planes-modal" hidden>
-    <div class="planes-dialog" role="dialog" aria-modal="true" aria-labelledby="planes-title">
-      <div class="planes-head">
-        <h2 id="planes-title">Planes over Okotoks</h2>
-        <button type="button" class="planes-close" id="planes-close" aria-label="Close">×</button>
-      </div>
-      <a class="planes-full" href="https://globe.airplanes.live/?SiteLat=50.725&amp;SiteLon=-113.975&amp;centerReceiver&amp;zoom=9&amp;enableLabels&amp;extendedLabels=1&amp;rangeRings=1&amp;sortBy=distance" target="_blank" rel="noopener">Open full live map</a>
-      <iframe class="planes-globe" src="https://globe.airplanes.live/?SiteLat=50.725&amp;SiteLon=-113.975&amp;centerReceiver&amp;zoom=9&amp;enableLabels&amp;extendedLabels=1&amp;rangeRings=1&amp;sortBy=distance" title="Live planes near Okotoks" loading="lazy" allow="fullscreen"></iframe>
-      <p class="planes-source">Map: <a href="https://airplanes.live/" target="_blank" rel="noopener">airplanes.live</a></p>
-    </div>
-  </div>
   <script>
     (function () {
       var SVG_NS = "http://www.w3.org/2000/svg";
@@ -2831,47 +2712,6 @@
       });
 
       spotBook.start();
-    })();
-  </script>
-  <script>
-    (function () {
-      var openBtn = document.getElementById("planes-open");
-      var modal = document.getElementById("planes-modal");
-      var closeBtn = document.getElementById("planes-close");
-      if (!openBtn || !modal || !closeBtn) return;
-
-      var htmlOverflow = "";
-      var bodyOverflow = "";
-
-      function openModal() {
-        if (!modal.hidden) return;
-        htmlOverflow = document.documentElement.style.overflow;
-        bodyOverflow = document.body.style.overflow;
-        document.documentElement.style.overflow = "hidden";
-        document.body.style.overflow = "hidden";
-        modal.hidden = false;
-        openBtn.setAttribute("aria-expanded", "true");
-        closeBtn.focus();
-      }
-
-      function closeModal() {
-        if (modal.hidden) return;
-        modal.hidden = true;
-        openBtn.setAttribute("aria-expanded", "false");
-        document.documentElement.style.overflow = htmlOverflow;
-        document.body.style.overflow = bodyOverflow;
-        openBtn.focus();
-      }
-
-      openBtn.setAttribute("aria-expanded", "false");
-      openBtn.addEventListener("click", openModal);
-      closeBtn.addEventListener("click", closeModal);
-      modal.addEventListener("click", function (evt) {
-        if (evt.target === modal) closeModal();
-      });
-      document.addEventListener("keydown", function (evt) {
-        if (evt.key === "Escape" && !modal.hidden) closeModal();
-      });
     })();
   </script>
 </body>
