@@ -469,6 +469,38 @@
       </table>
       </div>
     </section>
+    <section class="price-block" aria-labelledby="xno-heading">
+      <h2 id="xno-heading">XNO — weekly</h2>
+      <p class="price-spot" id="xno-spot">Loading spot price…</p>
+      <p class="price-meta" id="xno-meta"></p>
+      <div class="chart-card" id="xno-chart-wrap">
+        <div class="range-toggle" id="xno-ranges" role="group" aria-label="Nano chart range">
+          <button type="button" class="range-btn is-active" data-range="7" aria-pressed="true">7 days</button>
+          <button type="button" class="range-btn" data-range="30" aria-pressed="false">1 month</button>
+        </div>
+        <p class="chart-message" id="xno-chart-message">Loading the last 7 days…</p>
+        <div class="chart-placeholder" id="xno-placeholder" aria-hidden="true"></div>
+        <svg id="xno-chart" class="price-chart is-hidden" role="img" aria-labelledby="xno-heading"></svg>
+        <p class="price-readout" id="xno-readout" hidden></p>
+        <p class="chart-status" id="xno-status" role="status" hidden></p>
+      </div>
+      <p class="price-note" id="xno-note">
+        Nano (XNO) in Canadian dollars (CAD), about the last 7 days. The line is hourly and the axis is scaled to this week’s range.
+        Hover, tap, or drag across the chart to read a point.
+        The spot price is a near-realtime indicative quote from
+        <a href="https://www.coingecko.com/en/coins/nano" target="_blank" rel="noopener noreferrer">CoinGecko</a>,
+        not tick-by-tick.
+      </p>
+      <div class="sr-only">
+      <table id="xno-table">
+        <caption id="xno-caption">Nano (XNO) daily prices in CAD, last 7 days</caption>
+        <thead>
+          <tr><th scope="col">Time (UTC)</th><th scope="col">CAD</th></tr>
+        </thead>
+        <tbody id="xno-table-body"></tbody>
+      </table>
+      </div>
+    </section>
     <section class="markets" id="markets" aria-labelledby="markets-heading">
       <h2 id="markets-heading">Markets</h2>
       <p class="markets-sub">Dow Jones Industrial Average and Nasdaq Composite, in index points. The cash market is closed on weekends and holidays, so a 7-day chart is the trading sessions in that week, not seven daily prints.</p>
@@ -903,7 +935,7 @@
       function noteChartVisible(id) {
         if (!id || window.__chartVisible[id]) return;
         window.__chartVisible[id] = performance.now();
-        var need = ["silver", "tfuel", "theta", "btc"];
+        var need = ["silver", "tfuel", "theta", "btc", "xno"];
         var ready = true;
         for (var i = 0; i < need.length; i++) {
           if (!window.__chartVisible[need[i]]) ready = false;
@@ -2346,6 +2378,18 @@
         maxRate: 100000000,
         digits: btcDigits,
         phaseMs: 50000,
+        historyDelay: 0
+      });
+
+      mountCoin({
+        prefix: "xno",
+        ticker: "XNO",
+        intro: "Nano (XNO)",
+        coinId: "nano",
+        href: "https://www.coingecko.com/en/coins/nano",
+        maxRate: 10000,
+        digits: smallCoinDigits,
+        phaseMs: 75000,
         historyDelay: 0
       });
 
